@@ -35,16 +35,18 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .stage>*{min-width:0}
 
 /* readout */
-:root{--note-scale:1;--meter-scale:1}
+:root{--note-scale:1;--meter-scale:1;--note-base:30px}
+@media (min-width:700px){:root{--note-base:40px}}
 .sticky-read{display:grid;gap:10px}
 .readout{display:grid;gap:10px}
-.reading{display:flex;align-items:flex-end;gap:16px}
+.reading{display:flex;align-items:center;gap:14px}
 body[data-reading-align=center] .reading{justify-content:center;text-align:center}
 body[data-reading-align=right] .reading{justify-content:flex-end;text-align:right}
-#note{font-size:calc(clamp(76px,22vw,128px)*var(--note-scale));line-height:.9;font-weight:800;letter-spacing:-.02em;min-width:2.2ch;font-variant-numeric:tabular-nums}
-#note[data-idle]{color:var(--line2);font-size:calc(clamp(56px,16vw,88px)*var(--note-scale))}
-.note-meta{display:grid;gap:4px;padding-bottom:10px;color:var(--ink2);font-size:calc(14px*var(--note-scale));min-width:0}
-.note-meta span:first-child{font-size:calc(18px*var(--note-scale));color:var(--ink)}
+#note{font-size:calc(var(--note-base)*var(--note-scale));line-height:1.1;height:1.1em;width:2.6em;flex:none;text-align:left;white-space:nowrap;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#note[data-idle]{color:var(--line2)}
+.note-meta{display:grid;gap:4px;padding-bottom:10px;color:var(--ink2);font-size:calc(13px*var(--note-scale));min-width:0}
+
+.note-meta span:first-child{font-size:calc(16px*var(--note-scale));color:var(--ink)}
 .meter{width:100%;height:calc(112px*var(--meter-scale));display:block}
 .verdict{margin:0;font-weight:700;font-size:calc(17px*var(--note-scale));color:var(--ink2);min-height:1.6em}
 .verdict[data-state=hit]{color:var(--hit)}.verdict[data-state=flat]{color:var(--flat)}.verdict[data-state=sharp]{color:var(--sharp)}
@@ -167,7 +169,6 @@ dialog::backdrop{background:#04080ccc}
  .stage{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto auto auto auto auto 1fr;grid-template-areas:"read graph" "ctrl graph" "key graph" "rec graph" "tools graph" "msg graph" ". graph";column-gap:28px;row-gap:14px;padding:24px 28px;align-content:start}
  .readout{grid-area:read}.graph-wrap{grid-area:graph;align-self:start}.controls{grid-area:ctrl}.keyboard-drawer{grid-area:key}.session-recording{grid-area:rec}.practice-tools{grid-area:tools}#message{grid-area:msg}
 }
-@media (max-width:899px) and (max-height:720px){#note{font-size:calc(clamp(64px,18vw,96px)*var(--note-scale))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .plot-tools{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.tool-group{display:flex;gap:4px}
@@ -216,10 +217,9 @@ dialog::backdrop{background:#04080ccc}
 /* ---- phones and tablets ---- */
 button:not(.key):not(.pitch-key){min-height:44px}
 .key-badge button{min-height:44px}
-.reading{flex-wrap:wrap}
+.reading{flex-wrap:nowrap}.note-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:700px) and (max-width:899px){
  .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;padding:18px 20px}
- #note{font-size:calc(clamp(64px,13vw,104px)*var(--note-scale))}
 }
 /* portrait phone: the mic button stays reachable, just above the ad */
 @media (max-width:699px){
@@ -239,7 +239,7 @@ button:not(.key):not(.pitch-key){min-height:44px}
 @media (max-width:699px) and (max-height:760px) and (orientation:portrait){
  .top{padding:6px 14px}.icon-btn{width:44px;height:44px}
  .stage{gap:10px;padding:10px 16px 16px}
- #note{font-size:calc(64px*var(--note-scale))}.meter{height:calc(92px*var(--meter-scale))}.note-meta{padding-bottom:4px}
+ .meter{height:calc(92px*var(--meter-scale))}.note-meta{padding-bottom:4px}
  .verdict{font-size:calc(16px*var(--note-scale))}
 }
 @keyframes sheet-up{from{transform:translateY(36px);opacity:.4}to{transform:none;opacity:1}}
@@ -253,7 +253,6 @@ button:not(.key):not(.pitch-key){min-height:44px}
  #microphone[aria-pressed=true]{background:transparent}
  .graph-wrap{position:sticky;top:6px}
  .reading{gap:10px}
- #note{font-size:calc(clamp(48px,16vh,72px)*var(--note-scale))}
  .meter{height:calc(84px*var(--meter-scale))}
  .plot{height:auto}
  .readout,.controls{min-width:0}
