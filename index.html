@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja" data-skin="studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1118">
+<meta name="description" content="声や楽器の音程を、見て合わせるチューナー。マイクの音は端末内で解析し、送信しません。">
+<title>Voice Tuner</title>
+<meta name="claude:search" content="A voice and instrument tuner for the browser. Shows the note name, how many cents sharp or flat, and a live pitch graph beside a piano keyboard, with many display, microphone and keyboard settings and a recorder. Dark studio skin by default with a light atelier skin. Audio stays on the device.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="tuner.css">
+<script>try{var s=localStorage.getItem("cantabile-skin");document.documentElement.dataset.skin=s==="atelier"?"atelier":"studio";}catch(e){}</script>
+<script type="module" src="tuner.js"></script>
+</head>
+<body data-mode="free">
+<header class="top">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="app-name" data-i18n-skip>Voice Tuner</span></div>
+  <button id="open-settings" class="icon-btn" type="button" aria-label="設定を開く" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</header>
+
+<main class="stage">
+  <section class="readout" aria-label="いまの音">
+    <div class="reading"><strong id="note" aria-live="off" data-idle="1">♪</strong><div class="note-meta"><span id="frequency">声を出すと音名が表示されます</span><span id="offset">基準 A4 = 440 Hz</span></div></div>
+    <div id="meter-wrap"><canvas id="meter" class="meter" role="img" aria-label="音程のずれ"></canvas></div>
+    <p id="verdict" class="verdict" role="status" aria-live="polite">マイクを開始してください</p>
+  </section>
+
+  <section class="graph-wrap" aria-label="音程グラフ">
+    <div class="plot" id="plot" data-theme="dark">
+      <canvas aria-label="横軸が時間、縦軸が音の高さ。声の音程を線で表示します。" id="pitch" role="img"></canvas>
+      <div aria-label="音程グラフの鍵盤" id="pitch-keyboard"></div>
+      <div class="plot-tools"><button aria-label="グラフの縦幅を小さくする" id="plot-shorter" type="button">−</button><button aria-label="グラフの縦幅を大きくする" id="plot-taller" type="button">＋</button></div><div class="legend"><span>━ あなたの声</span><span class="hit-legend">▰ 一致</span></div>
+    </div>
+    <p class="gesture-tip">2本指で上下に広げると縦幅、左右に広げると時間を拡大。PCは Shift＋ホイール（または＋／−キー）で縦幅、Ctrl＋ホイールで時間。左の鍵盤で基準音が鳴ります。</p>
+  </section>
+
+  <section class="controls">
+    <button class="primary" id="microphone" type="button">マイクを開始</button>
+    <div class="level-row"><label for="mic-level">マイクの入力レベル</label><meter id="mic-level" max="100" min="0" value="0"></meter></div>
+    <p class="hint" id="mic-level-status">マイク停止中</p>
+  </section>
+
+  <div class="keyboard-drawer"><section class="panel keyboard-panel"><div class="panel-heading"><label>鍵盤の高さ<select id="octave"><option value="48">C3–C4</option><option selected value="60">C4–C5</option><option value="72">C5–C6</option></select></label></div><div aria-label="鍵盤" class="keyboard" id="keyboard"></div></section></div>
+
+  <section class="panel session-recording"><div class="panel-heading"><div><p class="eyebrow">RECORD</p><h2>音声とチューナーを記録</h2></div><div class="record-actions"><button class="primary" id="session-record" type="button">● 録画</button><button disabled id="session-play" type="button">▶ 再生</button></div></div><p>声・鍵盤音と、音程グラフ・チューナーを一緒に記録します（1回5分まで）。</p><p id="session-status" role="status">動画はこの画面で見返せます。ページを閉じる前に端末へ保存してください。</p><div id="session-takes"></div></section>
+
+  <p id="message" class="status" role="status" aria-live="polite">マイクの開始を押して、使用を許可してください。音声はサーバーへ送信しません。</p>
+</main>
+
+<aside id="ad-slot" class="ad-slot" hidden aria-label="広告">
+  <div class="ad-box"><span class="ad-tag">広告</span><span>ここにバナー広告が入ります（試作）</span></div>
+</aside>
+
+<dialog id="app-settings" aria-labelledby="settings-title">
+  <div class="settings-top"><h2 id="settings-title">設定</h2><button type="button" id="settings-close" autofocus>閉じる</button></div>
+  <div class="settings-tabs" role="group" aria-label="設定のカテゴリー"><button type="button" data-settings="sound" aria-pressed="true">マイク・音</button><button type="button" data-settings="display" aria-pressed="false">表示</button><button type="button" data-settings="keys" aria-pressed="false">鍵盤</button></div>
+
+  <div id="settings-sound" class="settings-page">
+    <div class="instrument-control"><label>楽器モード<select id="playing-instrument"><option value="voice">声・実音表示</option><option value="trumpet-bb">B♭トランペット・楽譜の音名</option></select></label><p id="instrument-help" class="hint" role="status"></p></div>
+    <div class="tuner-reference-setting"><label>チューナーの基準ピッチ · A4（Hz）<input id="tuner-reference" type="number" min="400" max="480" step="1" inputmode="numeric"></label><p class="hint">400〜480 Hz。標準は440 Hz。音程の判定と鍵盤の音に適用します。</p></div>
+    <div class="audio-controls"><label>チューナーの反応<select id="pitch-response"><option value="fast">速さ優先</option><option selected="" value="normal">標準</option><option value="stable">安定優先</option></select></label><p class="hint">速さ優先は音の変化を素早く表示します。線が揺れる場合は標準・安定優先へ。端末や接続機器による遅延を完全には取り除けません。</p><label for="mic-sensitivity">マイクの検出感度 <output id="mic-sensitivity-value">300％</output></label><div aria-label="マイク感度のプリセット" id="sensitivity-presets" role="group"><button aria-pressed="true" data-sensitivity="300" type="button">標準</button><button aria-pressed="false" data-sensitivity="1500" type="button">高感度</button><button aria-pressed="false" data-sensitivity="5000" type="button">微弱な声</button></div><p class="hint" id="sensitivity-preset-status"></p><input aria-describedby="sensitivity-help" id="mic-sensitivity" max="10000" min="50" step="1" type="range" value="300"/><p class="hint" id="sensitivity-help">弱いハミングには「微弱な声」を選び、スライダーで微調整できます。周囲の音まで拾うときは左へ。静かな場所とイヤホンがおすすめです。録音の音量は変わりません。</p><label for="playback-volume">再生音量 <output id="playback-volume-value">150％</output></label><input id="playback-volume" max="200" min="0" step="5" type="range" value="150"/><button id="test-volume" type="button">音量を確認する</button><p class="hint">お手本・鍵盤・和音・リズムに反映します。端末の音量を少し下げてから調整してください。</p></div>
+    <div class="input-settings"><label for="audio-input">マイク入力</label><div class="input-row"><select id="audio-input"><option value="">端末の標準入力</option></select><button id="refresh-inputs" type="button">一覧を更新</button></div><p aria-live="polite" id="input-status">マイクを許可すると、選択できる機器名が表示されます。切り替えはマイク停止中に行えます。</p><p id="active-input">使用中の入力：停止中</p></div>
+    <div class="input-settings"><label class="check-row"><input aria-describedby="echo-help" checked="" id="echo-cancellation" type="checkbox"/>伴奏の回り込みを抑える</label><p class="hint" id="echo-help">スピーカー使用時のエコーキャンセルです。変更するときはマイクを停止してください。イヤホン使用時や、歌声が途切れるときはオフもお試しください。</p><p id="echo-status" role="status">マイク開始後に適用状態を表示します。</p><p class="hint">効果は端末・ブラウザーによって異なります。伴奏や周囲の音を完全に除去する機能ではありません。</p></div>
+    <div class="noise-settings"><button id="measure-noise" type="button">周囲の音を2秒測る</button><label class="check-row"><input type="checkbox" id="noise-gate" disabled>測定した雑音より小さい入力を除く</label><p id="noise-status" role="status" class="hint"></p><p class="hint">測定中は歌わないでください。小さい声も除かれる場合はオフにしてください。声だけを分離する機能ではありません。マイクを変えたら再測定してください。</p></div>
+  </div>
+
+  <div id="settings-display" class="settings-page" hidden>
+    <label class="ui-language"><span>表示言語</span><select aria-label="表示言語" id="ui-language"><option data-i18n-skip="" lang="ja" value="ja">日本語</option><option data-i18n-skip="" lang="en" value="en">English</option></select></label>
+    <label class="skin-setting">スキン（見た目）<select id="skin"><option value="studio">スタジオ（暗い）</option><option value="atelier">アトリエ（明るい）</option></select></label>
+    <div class="height-control"><label for="pitch-height">縦幅・音程の間隔</label><div class="height-stepper"><button aria-label="グラフの縦幅を小さくする" id="height-down" type="button">−</button><input id="pitch-height" max="400" min="75" step="5" type="range" value="100"/><button aria-label="グラフの縦幅を大きくする" id="height-up" type="button">＋</button><output for="pitch-height" id="height-value">100%</output><button id="height-reset" type="button">標準</button></div></div>
+    <div class="plot-zoom-control"><label for="plot-zoom">横幅・時間の拡大</label><div class="plot-zoom-row"><button aria-label="時間軸を縮小" id="zoom-out" type="button">−</button><input id="plot-zoom" max="400" min="50" step="1" type="range" value="100"/><button aria-label="時間軸を拡大" id="zoom-in" type="button">＋</button><output for="plot-zoom" id="plot-zoom-value">100%</output><button id="zoom-reset" type="button">初期値に戻す</button></div><p class="hint">グラフ上で Ctrl＋ホイール、または2本指で広げる・縮める。拡大すると短い時間を詳しく表示します。</p></div>
+    <label>音域の表示<select id="range"><option selected="" value="auto">自動 · 声に追従</option><option value="48">固定 · C3 低め</option><option value="60">固定 · C4 中くらい</option><option value="72">固定 · C5 高め</option></select></label>
+    <div class="view-settings"><label>表示する音域<select id="pitch-span"><option value="12">1オクターブ</option><option selected="" value="24">2オクターブ</option><option value="36">3オクターブ</option></select></label><label>チューナーの表示時間<select id="time-span"><option value="1">1秒</option><option value="3">3秒</option><option selected="" value="5">5秒</option><option value="10">10秒</option><option value="15">15秒</option></select></label><label>左の鍵盤の幅<input id="key-width" max="100" min="56" step="2" type="range" value="72"/></label></div>
+    <label class="tuner-toggle"><input checked="" id="show-tuner" type="checkbox"/>上部のチューナーを表示</label>
+    <label class="note-language-setting">音名の表記<select id="note-language"><option value="en">英語 · C D E F G A B</option><option value="ja">日本語 · ハ ニ ホ ヘ ト イ ロ</option><option value="de">ドイツ語 · C D E F G A H</option><option value="it">イタリア語 · Do Re Mi Fa Sol La Si</option></select></label>
+    <label class="note-language-setting reading-align-setting">音名の表示位置<select id="reading-align"><option value="left">左</option><option value="center">中央</option><option value="right">右</option></select></label>
+    <div class="plot-appearance"><label>グラフの背景<select id="plot-theme"><option selected="" value="auto">スキンに合わせる</option><option value="light">白</option><option value="dark">黒</option></select></label><label>ピッチの線の色<select id="pitch-color"><option selected="" value="standard">標準（見分けやすい配色）</option><option value="green">グリーン</option><option value="blue">ブルー</option><option value="purple">パープル</option><option value="pink">ピンク</option><option value="orange">オレンジ</option><option value="custom">カスタム</option></select></label><div class="pitch-custom" hidden="" id="pitch-custom"><label>通常の線<div class="color-input-row"><input aria-label="通常の線の色" id="pitch-custom-normal" type="color" value="#005a9c"/><input aria-label="通常の線のカラーコード" id="pitch-hex-normal" maxlength="7" placeholder="#005A9C" spellcheck="false" type="text" value="#005A9C"/></div></label><label>音程が合った時<div class="color-input-row"><input aria-label="一致した線の色" id="pitch-custom-match" type="color" value="#9c4800"/><input aria-label="一致した線のカラーコード" id="pitch-hex-match" maxlength="7" placeholder="#9C4800" spellcheck="false" type="text" value="#9C4800"/></div></label><p class="hint" id="pitch-color-warning" role="status"></p></div><div class="pitch-color-preview"><span><i class="preview-normal"></i><span>通常の線</span></span><span><i class="preview-match"></i><span>✓ 一致：太い線</span></span></div><p class="hint pitch-color-help">チューナーでは一致した線を太く表示します。トレーニングでは線の色を変えず、一致した音程バーを太く表示します。</p><button id="pitch-color-reset" type="button">標準の配色に戻す</button></div>
+    <div class="sheet-sub"><h3>広告（試作）</h3><label class="check-row"><input id="ads-demo" type="checkbox">広告枠の位置を確認する</label><p class="hint">広告の位置を確認するための見本です。実際の広告・課金は、iPhoneアプリ化のときに組み込みます。</p></div>
+  </div>
+
+  <div id="settings-keys" class="settings-page" hidden>
+    <div class="keyboard-sound-settings"><label>鍵盤の音色<select id="keyboard-instrument"></select></label><button id="keyboard-stop" type="button">鍵盤の音をすべて止める</button><div class="keyboard-preview"><p id="keyboard-preview-label">音色を試す</p><div aria-labelledby="keyboard-preview-label" class="keyboard" id="settings-keyboard" role="group"></div></div><p class="hint">押している間は鳴り続け、離すと止まります。PCでは鍵盤にフォーカスしてSpace／Enterを長押しできます。ピアノは実楽器の録音、その他は合成音です。お手本・伴奏の音色は変わりません。</p><a class="hint" href="audio/piano/CREDITS.txt" rel="noopener" target="_blank">Piano: Salamander / Alexander Holm · CC BY 3.0</a></div>
+    <details class="keyboard-color-settings"><summary>鍵盤のカラー設定</summary><label class="check-row"><input id="key-colors-on" type="checkbox"/>鍵盤を色分けする</label><label>黒鍵の色<select id="black-key-colors"><option value="band">黒地に色の帯</option><option value="plain">黒のまま</option></select></label><p class="hint">ド＝赤、レ＝橙、ミ＝黄、ファ＝緑、ソ＝青、ラ＝藍、シ＝紫を参考にした配色です。黒鍵の帯は隣り合う白鍵の中間の色。オクターブが変わっても同じ色です。</p><p class="hint">固定ド（C＝ド）の対応です。共感覚や色音符の統一規格ではありません。音程が合った鍵盤は従来どおり緑と✓で表示します。</p></details>
+  </div>
+</dialog>
+</body>
+</html>
