@@ -214,6 +214,9 @@ $('#hit-band').onchange=()=>{put('vtm-hit-band',String($('#hit-band').checked));
 {const apply=()=>{document.documentElement.style.setProperty('--note-scale',$('#note-size').value);document.documentElement.style.setProperty('--meter-scale',$('#meter-size').value);requestAnimationFrame(()=>{drawMeter();resizePitchPlot();});};
   for(const [id,key] of [['note-size','vtm-note-size'],['meter-size','vtm-meter-size']]){const v=get(key);if(v&&[...$('#'+id).options].some(o=>o.value===v))$('#'+id).value=v;$('#'+id).onchange=()=>{put(key,$('#'+id).value);apply();};}
   apply();}
+let meterStyle='note';
+{const v=get('vtm-meter-style');if(v==='stream')meterStyle='stream';$('#meter-style').value=meterStyle;
+  $('#meter-style').onchange=()=>{meterStyle=$('#meter-style').value;put('vtm-meter-style',meterStyle);drawMeter();};}
 $('#auto-mic').onchange=()=>put('vtm-auto-mic',String($('#auto-mic').checked));
 $('#line-width').onchange=()=>{put('vtm-line-width',$('#line-width').value);draw();};
 $('#height-reset').onclick=()=>setPitchHeight(100);
@@ -308,6 +311,44 @@ function updateReadout(hz,now){
 const setText=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
 
 /* ---------- drawing ---------- */
+/* ---------- continuous (stream) meter: note names run along one strip, like a hardware tuner ---------- */
+let streamPos=null;
+function drawStream(ctx,w,h,s,e,mid,mono){
+  const ty=34,th=26,span=7,per=(e-s)/span;           // 7 semitones visible
+  const has=tuning.note!==null,target=has?tuning.note+tuning.cents/100:null;
+  if(has){streamPos=(streamPos===null||Math.abs(target-streamPos)>2.5)?target:streamPos+(target-streamPos)*.4;}
+  const pos=streamPos??60,col=!has?colors.mute:tuning.locked?colors.hit:tuning.cents<0?colors.flat:colors.sharp;
+  ctx.font=`700 14px ${mono}`;ctx.textBaseline='alphabetic';
+  ctx.textAlign='left';ctx.fillStyle=colors.flat;ctx.fillText(translate('♭ 低い'),s,18);
+  ctx.textAlign='right';ctx.fillStyle=colors.sharp;ctx.fillText(translate('高い ♯'),e,18);
+  ctx.textAlign='center';ctx.fillStyle=colors.hit;ctx.fillText(translate('ぴったり'),mid,18);
+  ctx.save();ctx.beginPath();ctx.roundRect(s,ty,e-s,th,th/2);ctx.clip();
+  ctx.fillStyle=colors.line+'55';ctx.fillRect(s,ty,e-s,th);
+  ctx.fillStyle=colors.hit+'66';ctx.fillRect(mid-per*.05,ty,per*.1,th);               // in-tune zone, ±5 cents
+  ctx.globalAlpha=has?1:.5;
+  const first=Math.floor(pos-span/2-1),last=Math.ceil(pos+span/2+1);
+  for(let n=first;n<=last;n++){
+    const x=mid+(n-pos)*per;
+    for(let q=1;q<5;q++){const xx=x+q*per/5;if(xx<s||xx>e)continue;ctx.strokeStyle=colors.mute;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(xx,ty+th-9);ctx.lineTo(xx,ty+th-2);ctx.stroke();}
+    const near=Math.abs(n-pos)<.5;
+    ctx.strokeStyle=near&&has?col:colors.mute;ctx.lineWidth=near?3:2;ctx.beginPath();ctx.moveTo(x,ty+th-17);ctx.lineTo(x,ty+th-2);ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle=colors.line;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(s,ty,e-s,th,th/2);ctx.stroke();
+  // note names under the strip; the one at the centre is emphasised
+  ctx.textAlign='center';
+  for(let n=first;n<=last;n++){
+    const x=mid+(n-pos)*per;if(x<s+8||x>e-8)continue;
+    const near=Math.abs(n-pos)<.5,fade=Math.max(0,1-Math.abs(x-mid)/(per*3.6));
+    ctx.globalAlpha=(has?1:.5)*(near?1:.35+.65*fade);
+    ctx.font=`${near?800:600} ${near?18:14}px ${mono}`;ctx.fillStyle=near&&has?col:colors.mute;
+    ctx.fillText(noteName(n),x,h-6);
+  }
+  ctx.globalAlpha=1;
+  // fixed needle in the middle; the strip slides under it
+  if(has){ctx.shadowColor=col;ctx.shadowBlur=12;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(mid-4,ty-6,8,th+12,4);ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle=colors.ink||'#fff';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(mid-4,ty-6,8,th+12,4);ctx.stroke();}
+}
 function drawMeter(){
   const canvas=$('#meter');if(canvas.closest('[hidden]'))return;
   let r=Math.min(devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
@@ -316,6 +357,7 @@ function drawMeter(){
   const k=h/112;ctx.scale(k,k);w=w/k;h=112;
   const pad=12,s=pad,e=w-pad,mid=(s+e)/2,X=c=>s+(Math.max(-50,Math.min(50,c))+50)/100*(e-s);
   const ty=34,th=26,mono='"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif';
+  if(meterStyle==='stream'){drawStream(ctx,w,h,s,e,mid,mono);return;}
   // direction words: where "low" and "high" are
   ctx.font=`700 14px ${mono}`;ctx.textBaseline='alphabetic';
   ctx.textAlign='left';ctx.fillStyle=colors.flat;ctx.fillText(translate('♭ 低い'),s,18);
