@@ -54,7 +54,7 @@ const skin=()=>root.dataset.skin==='atelier'?'atelier':'studio';
  for(const id of ['mic-sensitivity','playback-volume'])set('#'+id,`cantabile-${id}`,v=>Number.isFinite(Number(v)));
  const h=Number(get('cantabile-pitch-height'));if(Number.isFinite(h)&&h>=75&&h<=400)$('#pitch-height').value=String(Math.round(h/5)*5);
  const echo=get('vtm-echo-cancellation');$('#echo-cancellation').checked=echo===null?false:echo!=='false';
- $('#show-tuner').checked=get('cantabile-show-tuner')!=='false';$('#hit-band').checked=get('vtm-hit-band')!=='false';{const lw=get('vtm-line-width');if(['thin','normal','thick'].includes(lw))$('#line-width').value=lw;}
+ $('#show-tuner').checked=get('cantabile-show-tuner')!=='false';$('#hit-band').checked=get('vtm-hit-band')!=='false';$('#auto-mic').checked=get('vtm-auto-mic')!=='false';{const lw=get('vtm-line-width');if(['thin','normal','thick'].includes(lw))$('#line-width').value=lw;}
  $('#note-language').value=noteLanguage;$('#tuner-reference').value=tunerReference;$('#skin').value=skin();
  $('#key-colors-on').checked=keyboardColors;$('#black-key-colors').value=blackKeyStyle;$('#black-key-colors').disabled=!keyboardColors;
  $('#ads-demo').checked=ads;$('#ad-slot').hidden=!ads;
@@ -210,6 +210,7 @@ $('#height-up').onclick=()=>setPitchHeight(Number($('#pitch-height').value)+5);
 {const f=get('vtm-follow-mode');if(['center','edge'].includes(f))$('#follow-mode').value=f;}
 $('#follow-mode').onchange=()=>put('vtm-follow-mode',$('#follow-mode').value);
 $('#hit-band').onchange=()=>{put('vtm-hit-band',String($('#hit-band').checked));draw();};
+$('#auto-mic').onchange=()=>put('vtm-auto-mic',String($('#auto-mic').checked));
 $('#line-width').onchange=()=>{put('vtm-line-width',$('#line-width').value);draw();};
 $('#height-reset').onclick=()=>setPitchHeight(100);
 // on-graph buttons and Shift+wheel change the vertical size (Ctrl+wheel keeps changing the time axis)
@@ -461,16 +462,21 @@ addEventListener('appinstalled',()=>{$('#install-app').hidden=true;installPrompt
 $('#install-app').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();try{await installPrompt.userChoice;}catch{}installPrompt=null;$('#install-app').hidden=true;};
 
 /* ---------- microphone ---------- */
+function armAudioResume(){
+  const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);audio?.resume().then(()=>{if(stream)message('マイクを使用中です。声は端末内で解析しています。');}).catch(()=>{});};
+  addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
+}
 async function startMic(automatic=false){
   if(stream||micPending)return !!stream;
   if(!navigator.mediaDevices?.getUserMedia){message('マイクに対応したブラウザーで、HTTPSのURLから開いてください。');return false;}
   micPending=true;$('#microphone').disabled=true;lockInputSelection();
   try{
-    if(!automatic)await ensureAudio();
+    setAudioSession();
     const selected=$('#audio-input').value;
     stream=await navigator.mediaDevices.getUserMedia({audio:microphoneConstraints($('#echo-cancellation').checked,selected),video:false});
     if(document.hidden){stopMic();return false;}
-    if(automatic)await resumeMicrophoneAudio(ensureAudio,true);
+    try{await resumeMicrophoneAudio(ensureAudio,true,automatic?1500:4000);}
+    catch(e){if(e.name!=='AudioGestureRequired')throw e;armAudioResume();message('画面を一度タップすると、マイクが動き始めます。');}
     source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();
     analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate).fftSize;analyser.smoothingTimeConstant=0;
     source.connect(analyser);source.connect(recordMix);buffer=new Float32Array(analyser.fftSize);
@@ -501,7 +507,8 @@ function stopMic(){
   setLocalizedText($('#active-input'),'使用中の入力：停止中');setLocalizedText($('#echo-status'),'マイク開始後に適用状態を表示します。');
   lockInputSelection();lastHeard=0;resetReadout();draw();
 }
-$('#microphone').onclick=()=>{if(stream){stopMic();message('マイクを停止しました。');}else void startMic();};
+let userStopped=false;
+$('#microphone').onclick=()=>{if(stream){userStopped=true;stopMic();message('マイクを停止しました。');}else{userStopped=false;void startMic();}};
 function tick(now){
   if(!stream)return;
   const rc=responseConfig($('#pitch-response').value,audio.sampleRate);
@@ -521,7 +528,7 @@ function tick(now){
   }
   draw();frame=requestAnimationFrame(tick);
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audio&&audio.state!=='running'&&(drone.on||metro.running))audio.resume().catch(()=>{});if(document.hidden){heldKeyboard.stopAll();if(stream){stopMic();message('画面を離れたためマイクを停止しました。');}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#auto-mic').checked&&!userStopped&&!stream&&!micPending)void startMic(true);if(!document.hidden&&audio&&audio.state!=='running'&&(drone.on||metro.running))audio.resume().catch(()=>{});if(document.hidden){heldKeyboard.stopAll();if(stream){stopMic();message('画面を離れたためマイクを停止しました。');}}});
 
 /* ---------- recording, playback overlay ---------- */
 sessionRecorder=createSessionRecorder({startMic,getAudio:()=>recordMix.stream,redraw:draw});
@@ -567,3 +574,6 @@ for(const el of [$('#plot'),$('.keyboard-drawer')])el?.addEventListener('gesture
 {const ad=$('#ad-slot'),set=()=>document.documentElement.style.setProperty('--ad-h',ad.hidden?'env(safe-area-inset-bottom,0px)':`${ad.offsetHeight}px`);
  new ResizeObserver(set).observe(ad);new MutationObserver(set).observe(ad,{attributes:true,attributeFilter:['hidden']});set();}
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))$('#ios-audio-hint').hidden=false;
+
+/* auto start: mic on by default when the page opens */
+if($('#auto-mic').checked)setTimeout(()=>{if(!stream&&!micPending&&!document.hidden)void startMic(true);},300);
