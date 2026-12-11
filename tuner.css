@@ -171,3 +171,11 @@ dialog::backdrop{background:#04080ccc}
 .plot-tools{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px}
 .plot-tools button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
 .plot-tools button:hover{background:var(--sunk)}
+
+.key-badge{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 12px;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--panel);font-size:14px}
+.key-badge .key-label{color:var(--mute);font-size:12px}.key-badge strong{font-size:16px}
+.key-conf{color:var(--trace);letter-spacing:.1em;font-size:12px}
+.key-badge button{margin-left:auto;min-height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--sunk);padding:0 12px;font-size:13px}
+.pitch-key.out-key{opacity:.4}
+.pitch-key.in-key{font-weight:800}
+.pitch-key.key-tonic{box-shadow:inset 6px 0 0 var(--match)}

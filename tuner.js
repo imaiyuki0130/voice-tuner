@@ -11,6 +11,7 @@ import {createHeldKeyboard,instruments} from './keyboard-audio.js';
 import {setupScrollKeyboard} from './scroll-keyboard.js';
 import {keyAppearance} from './key-colors.js';
 import {writtenMidi,concertMidi,isTrumpet,getInstrument,setInstrument,noteName as displayNoteName} from './instrument-display.js';
+import {createKeyFinder,keyName,relativeKey,scaleOf,parseKey,keyId,TONIC_NAMES} from './key-finder.js';
 import {clampZoom,zoomedSpan,bindPlotZoom} from './plot-zoom.js';
 import {createSessionRecorder} from './session-recorder.js';
 import {drawTunerMeter} from './tuner-meter.js';
@@ -55,6 +56,39 @@ const skin=()=>root.dataset.skin==='atelier'?'atelier':'studio';
  $('#ads-demo').checked=ads;$('#ad-slot').hidden=!ads;
 }
 document.body.dataset.readingAlign=$('#reading-align').value;
+
+/* ---------- key assist: estimate the key from what is being sung ---------- */
+const keyFinder=createKeyFinder();let keyState={key:null,confidence:0,estimating:true},keyLastAdd=0,keyScale=null,keyTonic=null,keyBadgeText='';
+{const a=get('vtm-key-assist'),sel=parseKey(get('vtm-key-select'));
+ $('#key-assist').checked=a==='true';if(sel)$('#key-select').value=keyId(sel);
+ const r=get('vtm-key-react');if(['slow','normal','fast'].includes(r))$('#key-react').value=r;
+ $('#key-lines').checked=get('vtm-key-lines')!=='false';$('#key-outside').checked=get('vtm-key-outside')!=='false';}
+const keyEnabled=()=>$('#key-assist').checked;
+function activeKey(){if(!keyEnabled())return null;return parseKey($('#key-select').value)||keyState.key;}
+function refreshKeyScale(){const k=activeKey();keyScale=k?scaleOf(k):null;keyTonic=k?k.tonic:null;}
+const keyPc=m=>((Math.round(m)%12)+12)%12;
+function updateKeyBadge(){
+  const badge=$('#key-badge');badge.hidden=!keyEnabled();if(!keyEnabled()){keyBadgeText='';return;}
+  const manual=parseKey($('#key-select').value),k=manual||keyState.key;
+  const text=k?`${keyName(k)}（= ${keyName(relativeKey(k))}）${manual?'':'|'+keyState.confidence}${manual?'|M':''}`:'|E';
+  if(text===keyBadgeText)return;keyBadgeText=text;
+  const name=$('#key-name');
+  if(!k){setLocalizedText(name,'推定中…');$('#key-conf').textContent='';}
+  else{name.textContent=`${keyName(k)}（= ${keyName(relativeKey(k))}）`;$('#key-conf').textContent=manual?`🔒 ${translate('固定中')}`:'●'.repeat(keyState.confidence)+'○'.repeat(3-keyState.confidence);}
+  setLocalizedText($('#key-lock'),manual?'自動に戻す':'固定');$('#key-lock').hidden=!manual&&!k;
+}
+function keyAssistTick(now){
+  if(!keyEnabled()){if(keyScale){refreshKeyScale();updateKeyBadge();}return;}
+  const dt=Math.min(.25,Math.max(0,(now-keyLastAdd)/1000));keyLastAdd=now;
+  keyFinder.add(tuning.note!==null&&displayMidi!==null?keyPc(tuning.note):null,dt);
+  keyState=keyFinder.update($('#key-react').value);refreshKeyScale();updateKeyBadge();
+}
+for(const id of ['key-assist','key-select','key-react','key-lines','key-outside'])$('#'+id).addEventListener('change',()=>{
+  put('vtm-key-assist',String($('#key-assist').checked));put('vtm-key-select',$('#key-select').value);put('vtm-key-react',$('#key-react').value);put('vtm-key-lines',String($('#key-lines').checked));put('vtm-key-outside',String($('#key-outside').checked));
+  if(id==='key-assist'&&$('#key-assist').checked){keyFinder.reset();keyState={key:null,confidence:0,estimating:true};}
+  keyBadgeText='';refreshKeyScale();updateKeyBadge();draw();});
+$('#key-lock').onclick=()=>{const sel=$('#key-select');if(parseKey(sel.value))sel.value='auto';else if(keyState.key)sel.value=keyId(keyState.key);sel.dispatchEvent(new Event('change'));};
+refreshKeyScale();updateKeyBadge();
 
 /* ---------- colours of the graph ---------- */
 const pitchColors={standard:['#2146c7','#8fa8ff'],green:['#22746b','#62e4be'],blue:['#2563c4','#72bcff'],purple:['#7843bd','#c5a1ff'],pink:['#b52c71','#ff8fc9'],orange:['#ab4c10','#ffac62']};
@@ -123,6 +157,7 @@ function drawPitchKeyboard(low,high,top,bottom,width){
     b.style.top=`${(high-m-.5)*step}px`;b.style.height=`${step}px`;b.style.fontSize=`${Math.max(8,Math.min(12,step*.66))}px`;
     const tuned=tuning.locked&&tuning.note===m;
     b.classList.toggle('in-tune',tuned);
+    {const inK=keyScale?keyScale.has(keyPc(m)):false;b.classList.toggle('in-key',!!keyScale&&inK);b.classList.toggle('out-key',!!keyScale&&!inK);b.classList.toggle('key-tonic',keyTonic!==null&&keyPc(m)===keyTonic);}
     setLocalizedText(b,`${tuned?'✓ ':''}${noteName(m)}`);
     setLocalizedAttribute(b,'aria-label',`${noteName(m)} を鳴らす（グラフ左鍵盤）${tuned?'・音程が合っています':''}`);
     if(host.children[last-m]!==b)host.insertBefore(b,host.children[last-m]||null);
@@ -304,19 +339,19 @@ function draw(target=null){
   const step=(bottom-top)/(high-low);
   if(tuning.note!==null){const a=tuning.note;ctx.fillStyle=(tuning.locked?colors.hit:selectedPitchColors(dark).normal)+'22';ctx.fillRect(left,y(a)-step/2,plotW+2,step);}
   ctx.font='12px sans-serif';ctx.lineWidth=1;
-  for(let m=Math.ceil(low);m<=Math.floor(high);m++){ctx.strokeStyle=writtenMidi(m)%12===0?(dark?'#4d6760':'#bdcabe'):(dark?'#22302c':'#e6e9df');if(skin()==='studio'&&dark)ctx.strokeStyle=writtenMidi(m)%12===0?colors.gridC:colors.grid;ctx.beginPath();ctx.moveTo(left,y(m));ctx.lineTo(w-8,y(m));ctx.stroke();}
+  for(let m=Math.ceil(low);m<=Math.floor(high);m++){const kl=keyScale&&$('#key-lines').checked;ctx.globalAlpha=kl&&!keyScale.has(keyPc(m))?.4:1;ctx.lineWidth=kl&&keyScale.has(keyPc(m))?(keyPc(m)===keyTonic?2.2:1.6):1;ctx.strokeStyle=writtenMidi(m)%12===0?(dark?'#4d6760':'#bdcabe'):(dark?'#22302c':'#e6e9df');if(skin()==='studio'&&dark)ctx.strokeStyle=writtenMidi(m)%12===0?colors.gridC:colors.grid;if(kl&&keyScale.has(keyPc(m)))ctx.strokeStyle=keyPc(m)===keyTonic?(selectedPitchColors(dark).match):(dark?'#4f8774':'#7fa793');ctx.beginPath();ctx.moveTo(left,y(m));ctx.lineTo(w-8,y(m));ctx.stroke();}ctx.globalAlpha=1;ctx.lineWidth=1;
   const seconds=zoomedSpan(Number($('#time-span').value),plotZoom),now=performance.now()/1000,from=now-seconds,x=t=>left+(t-from)/seconds*plotW;
   ctx.save();ctx.beginPath();ctx.rect(left,top,plotW,bottom-top);ctx.clip();
   ctx.lineCap='round';ctx.lineJoin='round';let prev=null;const segments=[],pc=selectedPitchColors(dark);
   for(const p of history){
     if(p.time<from||p.midi===null){prev=null;continue;}
-    if(prev&&Math.abs(p.midi-prev.midi)<=3)segments.push([x(prev.time),y(prev.midi),x(p.time),y(p.midi),p.inTune]);
+    if(prev&&Math.abs(p.midi-prev.midi)<=3)segments.push([x(prev.time),y(prev.midi),x(p.time),y(p.midi),p.inTune,!!keyScale&&$('#key-outside').checked&&!keyScale.has(keyPc(p.midi))]);
     prev=p;
   }
   // outline first, colour second: a continuous line instead of beads
-  for(const pass of [0,1])for(const [x1,y1,x2,y2,matched] of segments){
+  for(const pass of [0,1])for(const [x1,y1,x2,y2,matched,outside] of segments){
     const width=matched?5:2.5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
-    if(pass===0){ctx.strokeStyle=dark?'#e6f0eb':'#16302c';ctx.lineWidth=width+2;}else{ctx.strokeStyle=matched?pc.match:pc.normal;ctx.lineWidth=width;}
+    if(pass===0){ctx.strokeStyle=dark?'#e6f0eb':'#16302c';ctx.lineWidth=width+2;}else{ctx.strokeStyle=outside?(dark?'#d6a2ff':'#8a3fc7'):matched?pc.match:pc.normal;ctx.lineWidth=width;}
     ctx.stroke();
   }
   ctx.restore();
@@ -379,7 +414,7 @@ function tick(now){
     displayMidi=smoothPitch(displayMidi,raw,rc.weight);
     tuning=updateTuning(tuning,displayMidi,now);
     history.push({time:now/1000,midi:displayMidi,inTune:tuning.locked});history=history.filter(p=>p.time>now/1000-32);
-    updateReadout(hz,now);
+    updateReadout(hz,now);keyAssistTick(now);
   }
   draw();frame=requestAnimationFrame(tick);
 }
