@@ -168,8 +168,8 @@ dialog::backdrop{background:#04080ccc}
 @media (max-width:899px) and (max-height:720px){#note{font-size:clamp(64px,18vw,96px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-.plot-tools{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px}
-.plot-tools button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
+.plot-tools{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}.tool-group{display:flex;gap:4px}
+.plot-tools button{min-width:44px;height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line2);background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap;line-height:1;display:grid;place-items:center}
 .plot-tools button:hover{background:var(--sunk)}
 
 .key-badge{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 12px;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--panel);font-size:14px}

@@ -209,6 +209,8 @@ $('#height-reset').onclick=()=>setPitchHeight(100);
 function setPlotZoom(v){plotZoom=clampZoom(v);$('#plot-zoom').value=String(Math.round(plotZoom*100));$('#plot-zoom-value').textContent=Math.round(plotZoom*100)+'%';put('vtm-plot-zoom',String(plotZoom));draw();}
 $('#plot-zoom').oninput=()=>setPlotZoom(Number($('#plot-zoom').value)/100);
 $('#zoom-out').onclick=()=>setPlotZoom(plotZoom/1.2);$('#zoom-in').onclick=()=>setPlotZoom(plotZoom*1.2);$('#zoom-reset').onclick=()=>setPlotZoom(1);
+// on-graph speed buttons: a larger zoom shows fewer seconds across the graph, so the trace flows faster
+$('#plot-faster').onclick=()=>setPlotZoom(plotZoom*1.25);$('#plot-slower').onclick=()=>setPlotZoom(plotZoom/1.25);
 bindPlotZoom($('#pitch'),{get:()=>plotZoom,set:setPlotZoom,getHeight:()=>Number($('#pitch-height').value),setHeight:setPitchHeight});
 $('#plot-zoom').value=String(Math.round(plotZoom*100));$('#plot-zoom-value').textContent=Math.round(plotZoom*100)+'%';
 $('#pitch-span').onchange=()=>{put('vtm-pitch-span',$('#pitch-span').value);resizePitchPlot();};
