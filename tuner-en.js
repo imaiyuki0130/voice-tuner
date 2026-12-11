@@ -195,6 +195,7 @@ export const english = {
 "背景に近い色です。見やすくするには、より明暗差のある色か標準の配色を選んでください。": "This color is close to the background. Choose a higher-contrast color or restore standard colors.",
 "2本指で上下に広げると音程の間隔、左右に広げると時間を拡大。PCは Ctrl＋ホイール。左の鍵盤で基準音が鳴ります。": "Spread two fingers vertically to widen pitch spacing, horizontally to zoom time. On a PC, use Ctrl + wheel. Press a key on the left to hear a reference tone.",
 "キー": "Key",
+"各音の「当たりの幅」と目盛りを表示（±5セントの帯、±10・±25セントの目盛り）": "Show a hit zone and cent ticks for each note (±5 cent band, ±10 / ±25 cent ticks)",
 "キーを推定して表示": "Estimate and show the key",
 "固定": "Lock",
 "固定中": "Locked",

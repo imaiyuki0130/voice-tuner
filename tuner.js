@@ -50,7 +50,7 @@ const skin=()=>root.dataset.skin==='atelier'?'atelier':'studio';
  for(const id of ['mic-sensitivity','playback-volume'])set('#'+id,`cantabile-${id}`,v=>Number.isFinite(Number(v)));
  const h=Number(get('cantabile-pitch-height'));if(Number.isFinite(h)&&h>=75&&h<=400)$('#pitch-height').value=String(Math.round(h/5)*5);
  const echo=get('vtm-echo-cancellation');$('#echo-cancellation').checked=echo===null?false:echo!=='false';
- $('#show-tuner').checked=get('cantabile-show-tuner')!=='false';
+ $('#show-tuner').checked=get('cantabile-show-tuner')!=='false';$('#hit-band').checked=get('vtm-hit-band')!=='false';
  $('#note-language').value=noteLanguage;$('#tuner-reference').value=tunerReference;$('#skin').value=skin();
  $('#key-colors-on').checked=keyboardColors;$('#black-key-colors').value=blackKeyStyle;$('#black-key-colors').disabled=!keyboardColors;
  $('#ads-demo').checked=ads;$('#ad-slot').hidden=!ads;
@@ -198,6 +198,7 @@ function setPitchHeight(v){const h=Math.max(75,Math.min(400,Math.round(v/5)*5));
 $('#pitch-height').oninput=()=>setPitchHeight(Number($('#pitch-height').value));
 $('#height-down').onclick=()=>setPitchHeight(Number($('#pitch-height').value)-5);
 $('#height-up').onclick=()=>setPitchHeight(Number($('#pitch-height').value)+5);
+$('#hit-band').onchange=()=>{put('vtm-hit-band',String($('#hit-band').checked));draw();};
 $('#height-reset').onclick=()=>setPitchHeight(100);
 // on-graph buttons and Shift+wheel change the vertical size (Ctrl+wheel keeps changing the time axis)
 const stepHeight=d=>setPitchHeight(Number($('#pitch-height').value)+d);
@@ -342,6 +343,16 @@ function draw(target=null){
   if(tuning.note!==null){const a=tuning.note;ctx.fillStyle=(tuning.locked?colors.hit:selectedPitchColors(dark).normal)+'22';ctx.fillRect(left,y(a)-step/2,plotW+2,step);}
   ctx.font='12px sans-serif';ctx.lineWidth=1;
   for(let m=Math.ceil(low);m<=Math.floor(high);m++){const kl=keyScale&&$('#key-lines').checked;ctx.globalAlpha=kl&&!keyScale.has(keyPc(m))?.4:1;ctx.lineWidth=kl&&keyScale.has(keyPc(m))?(keyPc(m)===keyTonic?2.2:1.6):1;ctx.strokeStyle=writtenMidi(m)%12===0?(dark?'#4d6760':'#bdcabe'):(dark?'#22302c':'#e6e9df');if(skin()==='studio'&&dark)ctx.strokeStyle=writtenMidi(m)%12===0?colors.gridC:colors.grid;if(kl&&keyScale.has(keyPc(m)))ctx.strokeStyle=keyPc(m)===keyTonic?(selectedPitchColors(dark).match):(dark?'#4f8774':'#7fa793');ctx.beginPath();ctx.moveTo(left,y(m));ctx.lineTo(w-8,y(m));ctx.stroke();}ctx.globalAlpha=1;ctx.lineWidth=1;
+  if($('#hit-band').checked){
+    // every note gets a +-5 cent "hit zone" and small +-10 / +-25 cent ticks, so how far off you are can be read from the graph
+    const tw=Math.max(3,step*.1);
+    for(let m=Math.ceil(low-.5);m<=Math.floor(high+.5);m++){
+      const c=y(m);ctx.fillStyle=colors.hit+(tuning.note===m?'3a':'18');ctx.fillRect(left,c-tw/2,plotW+2,tw);
+      if(step>=26){ctx.strokeStyle=dark?'#7f98a0':'#7d8f87';ctx.lineWidth=1;ctx.beginPath();
+        for(const ct of [-25,-10,10,25]){const yy=y(m+ct/100),len=Math.abs(ct)===25?9:5;ctx.moveTo(left,yy);ctx.lineTo(left+len,yy);ctx.moveTo(w-8,yy);ctx.lineTo(w-8-len,yy);}
+        ctx.stroke();}
+    }
+  }
   const seconds=zoomedSpan(Number($('#time-span').value),plotZoom),now=performance.now()/1000,from=now-seconds,x=t=>left+(t-from)/seconds*plotW;
   ctx.save();ctx.beginPath();ctx.rect(left,top,plotW,bottom-top);ctx.clip();
   ctx.lineCap='round';ctx.lineJoin='round';let prev=null;const segments=[],pc=selectedPitchColors(dark);
