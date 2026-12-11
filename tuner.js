@@ -132,7 +132,8 @@ function applyPlotAppearance(save=false){
 /* ---------- keyboards ---------- */
 function styleKey(button,midi){const a=keyAppearance(writtenMidi(midi),keyboardColors,blackKeyStyle);button.classList.toggle('colored-key',keyboardColors);button.style.setProperty('--key-background',a.background);button.style.setProperty('--key-foreground',a.foreground);button.style.setProperty('--key-band',a.band||'transparent');}
 // iOS Safari: lets sound play even with the silent switch on, and allows the mic and sound together
-function setAudioSession(){try{if(navigator.audioSession)navigator.audioSession.type=stream?'play-and-record':'playback';}catch{}}
+let micStarting=false;
+function setAudioSession(){try{if(navigator.audioSession)navigator.audioSession.type=(stream||micStarting)?'play-and-record':'playback';}catch{}}
 function onAudioState(){if(audio.state==='running')return;if(stream)message('電話などで音声が中断されました。「マイクを停止」を押してから、もう一度マイクを開始してください。');}
 async function ensureAudio(){
   setAudioSession();
@@ -469,7 +470,7 @@ function armAudioResume(){
 async function startMic(automatic=false){
   if(stream||micPending)return !!stream;
   if(!navigator.mediaDevices?.getUserMedia){message('マイクに対応したブラウザーで、HTTPSのURLから開いてください。');return false;}
-  micPending=true;$('#microphone').disabled=true;lockInputSelection();
+  micPending=true;micStarting=true;$('#microphone').disabled=true;lockInputSelection();
   try{
     setAudioSession();
     const selected=$('#audio-input').value;
@@ -477,6 +478,7 @@ async function startMic(automatic=false){
     catch(e1){
       // some phones reject processing options or a stale device id: retry with the plainest request
       if(['NotAllowedError','SecurityError'].includes(e1.name))throw e1;
+      if(e1.name==='InvalidStateError'){try{navigator.audioSession.type='auto';}catch{}}
       try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){e2.firstError=e1.name;throw e2;}
     }
     if(document.hidden){stopMic();return false;}
@@ -500,7 +502,7 @@ async function startMic(automatic=false){
     stopMic();
     message(e.name==='AudioGestureRequired'?'マイクを使うには「マイクを開始」をタップしてください。':e.name==='NotAllowedError'?'マイクの使用が許可されていません。ブラウザーのサイト設定で許可してから、もう一度お試しください。':['NotFoundError','OverconstrainedError'].includes(e.name)?'選択したマイクを使用できません。一覧を更新して接続を確認するか、端末の標準入力を選んでください。':e.name==='NotReadableError'?`マイクを使用できません。通話・録音・他のブラウザのタブなど、他のアプリがマイクを使っていないか確認してください。（${e.name}）`:`マイクを開始できませんでした。他のアプリの使用状況や接続を確認してください。（${e.name||'Error'}${e.firstError?'/'+e.firstError:''}：${String(e.message||'').slice(0,60)}）`);
     return false;
-  }finally{micPending=false;$('#microphone').disabled=false;lockInputSelection();}
+  }finally{micPending=false;micStarting=false;$('#microphone').disabled=false;lockInputSelection();}
 }
 function stopMic(){
   if(rangeTracker.measuring)finishRange();
