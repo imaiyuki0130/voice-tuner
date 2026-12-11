@@ -162,8 +162,8 @@ dialog::backdrop{background:#04080ccc}
 .settings-page a.hint{color:var(--mute)}
 
 @media (min-width:900px){
- .stage{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto auto auto auto 1fr;grid-template-areas:"read graph" "ctrl graph" "key graph" "rec graph" "msg graph" ". graph";column-gap:28px;row-gap:14px;padding:24px 28px;align-content:start}
- .readout{grid-area:read}.graph-wrap{grid-area:graph;align-self:start}.controls{grid-area:ctrl}.keyboard-drawer{grid-area:key}.session-recording{grid-area:rec}#message{grid-area:msg}
+ .stage{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto auto auto auto auto 1fr;grid-template-areas:"read graph" "ctrl graph" "key graph" "rec graph" "tools graph" "msg graph" ". graph";column-gap:28px;row-gap:14px;padding:24px 28px;align-content:start}
+ .readout{grid-area:read}.graph-wrap{grid-area:graph;align-self:start}.controls{grid-area:ctrl}.keyboard-drawer{grid-area:key}.session-recording{grid-area:rec}.practice-tools{grid-area:tools}#message{grid-area:msg}
 }
 @media (max-width:899px) and (max-height:720px){#note{font-size:clamp(64px,18vw,96px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -180,3 +180,33 @@ dialog::backdrop{background:#04080ccc}
 .pitch-key.in-key{font-weight:800}
 .pitch-key.key-tonic{box-shadow:inset 6px 0 0 var(--match)}
 .key-quick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink2);cursor:pointer}.key-quick input{width:22px;height:22px;accent-color:var(--trace)}
+
+/* practice tools */
+.tool{border-top:1px solid var(--line);padding:2px 0}
+.tool:first-of-type{border-top:0}
+.tool summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;font-size:16px;list-style:none}
+.tool summary::-webkit-details-marker{display:none}
+.tool summary::after{content:"＋";margin-left:auto;color:var(--mute)}
+.tool[open] summary::after{content:"−"}
+.tool-body{display:grid;gap:12px;padding:2px 0 14px}
+.tool-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}
+.tool-row label{display:grid;gap:4px;font-size:13px}
+.tool-row .check-row{display:flex;align-items:center;gap:8px;min-height:46px}
+.tool-row .check-row input{width:22px;height:22px;accent-color:var(--trace)}
+.tool-row .grow{flex:1;min-width:140px}
+.tool-body input[type=range]{width:100%;accent-color:var(--trace);min-height:32px}
+.tool-body button:not(.primary){min-height:46px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--sunk);padding:0 16px}
+.tool-body button.primary.small{min-height:48px;font-size:15px}
+.tempo-row{display:flex;align-items:center;gap:10px}
+.tempo-row button{min-width:48px;font-size:20px}
+.tempo-row output{font-size:40px;font-weight:800;min-width:2.4ch;text-align:center;font-variant-numeric:tabular-nums}
+.bpm-unit{color:var(--mute);font-size:13px}
+.tempo-row #bpm-tap{margin-left:auto;font-size:15px}
+.beat-dots{display:flex;gap:10px;min-height:22px}
+.beat-dots .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);background:transparent}
+.beat-dots .dot.accent{border-color:var(--match)}
+.beat-dots .dot.on{background:var(--trace);border-color:var(--trace)}
+.beat-dots .dot.accent.on{background:var(--match);border-color:var(--match)}
+.range-result{margin:0!important;font-size:18px!important;font-weight:700;color:var(--ink)!important}
+.record-actions button{white-space:nowrap}
+.session-recording .panel-heading{flex-wrap:wrap}

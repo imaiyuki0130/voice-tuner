@@ -11,6 +11,10 @@ import {createHeldKeyboard,instruments} from './keyboard-audio.js';
 import {setupScrollKeyboard} from './scroll-keyboard.js';
 import {keyAppearance} from './key-colors.js';
 import {writtenMidi,concertMidi,isTrumpet,getInstrument,setInstrument,noteName as displayNoteName} from './instrument-display.js';
+import {offsetCents} from './temperament.js';
+import {createDrone} from './drone.js';
+import {createMetronome,createTapTempo} from './metronome.js';
+import {createRangeTracker} from './range-tracker.js';
 import {createKeyFinder,keyName,relativeKey,scaleOf,parseKey,keyId,TONIC_NAMES} from './key-finder.js';
 import {clampZoom,zoomedSpan,bindPlotZoom} from './plot-zoom.js';
 import {createSessionRecorder} from './session-recorder.js';
@@ -68,6 +72,7 @@ function activeKey(){if(!keyEnabled())return null;return parseKey($('#key-select
 function refreshKeyScale(){const k=activeKey();keyScale=k?scaleOf(k):null;keyTonic=k?k.tonic:null;}
 const keyPc=m=>((Math.round(m)%12)+12)%12;
 function updateKeyBadge(){
+  {const mk=keyEnabled()?(parseKey($('#key-select').value)||keyState.key):null;$('#drone-from-key').hidden=!mk;}
   const badge=$('#key-badge');badge.hidden=!keyEnabled();if(!keyEnabled()){keyBadgeText='';return;}
   const manual=parseKey($('#key-select').value),k=manual||keyState.key;
   const text=k?`${keyName(k)}（= ${keyName(relativeKey(k))}）${manual?'':'|'+keyState.confidence}${manual?'|M':''}`:'|E';
@@ -182,7 +187,7 @@ $('#playing-instrument').onchange=()=>{
   if(sessionRecorder?.active()){$('#playing-instrument').value=getInstrument();$('#instrument-help').textContent=getLanguage()==='en'?'Stop recording before changing instruments.':'録画を停止してから楽器を切り替えてください。';return;}
   heldKeyboard.stopAll();setInstrument($('#playing-instrument').value);for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();syncInstrument();resetReadout();draw();
 };
-$('#tuner-reference').onchange=()=>{const input=$('#tuner-reference'),n=Number(input.value);if(!input.value||!input.checkValidity()){input.reportValidity();input.value=tunerReference;return;}heldKeyboard.stopAll();tunerReference=n;put('vtm-tuner-reference',String(n));resetReadout();};
+$('#tuner-reference').onchange=()=>{const input=$('#tuner-reference'),n=Number(input.value);if(!input.value||!input.checkValidity()){input.reportValidity();input.value=tunerReference;return;}heldKeyboard.stopAll();tunerReference=n;put('vtm-tuner-reference',String(n));resetReadout();if(audio)drone.retune(audio);};
 $('#note-language').onchange=()=>{noteLanguage=$('#note-language').value;put('cantabile-note-language',noteLanguage);for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();resetReadout();draw();};
 $('#reading-align').onchange=()=>{document.body.dataset.readingAlign=$('#reading-align').value;put('cantabile-reading-align',$('#reading-align').value);};
 
@@ -279,11 +284,11 @@ $('#measure-noise').onclick=async()=>{
 };
 
 /* ---------- readout ---------- */
-function resetReadout(){pitchFollower.reset();setLocalizedText($('#note'),'♪');$('#note').dataset.idle='1';setLocalizedText($('#frequency'),'声を出すと音名が表示されます');setLocalizedText($('#offset'),`基準 A4 = ${tunerReference} Hz（実音）`);displayMidi=null;tuning=updateTuning(tuning,null,performance.now());const v=$('#verdict');v.dataset.state='';setLocalizedText(v,stream?'音を探しています':'マイクを開始してください');}
+function resetReadout(){pitchFollower.reset();setLocalizedText($('#note'),'♪');$('#note').dataset.idle='1';setLocalizedText($('#frequency'),'声を出すと音名が表示されます');setText($('#offset'),offsetLabel());displayMidi=null;tuning=updateTuning(tuning,null,performance.now());const v=$('#verdict');v.dataset.state='';setLocalizedText(v,stream?'音を探しています':'マイクを開始してください');}
 function updateReadout(hz,now){
   if(hz&&tuning.note!==null){
     lastHeard=now;const c=Math.round(tuning.cents),abs=Math.abs(c),v=$('#verdict');
-    setText($('#note'),noteName(tuning.note));delete $('#note').dataset.idle;setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':''}${c} ${translate('セント')}`);setText($('#offset'),translate(`基準 A4 = ${tunerReference} Hz（実音）`));
+    setText($('#note'),noteName(tuning.note));delete $('#note').dataset.idle;setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':''}${c} ${translate('セント')}`);setText($('#offset'),offsetLabel());
     if(tuning.locked||abs<=5){v.dataset.state='hit';setLocalizedText(v,'✓ ぴったり合っています');}
     else if(abs<=10){v.dataset.state='hit';setLocalizedText(v,'ほぼ合っています');}
     else{v.dataset.state=c>0?'sharp':'flat';setLocalizedText(v,c>0?`${abs} セント 高め ↓ 少し下げて`:`${abs} セント 低め ↑ 少し上げて`);}
@@ -377,6 +382,78 @@ function draw(target=null){
   sessionRecorder?.paint({keyAppearance:n=>keyAppearance(writtenMidi(n),keyboardColors,blackKeyStyle),canvas,w,h,dark,low,high,top,bottom,keyWidth,tuning,noteName,showTuner:$('#show-tuner').checked,phase:null});
 }
 
+/* ---------- tuning system (equal / just / Pythagorean) ---------- */
+let temperament=['equal','just','pythagorean'].includes(get('vtm-temperament'))?get('vtm-temperament'):'equal';
+let temperRoot=(get('vtm-temper-root')==='auto'||/^(\d|1[01])$/.test(get('vtm-temper-root')||''))?get('vtm-temper-root'):'auto';
+const temperRootPc=()=>temperRoot!=='auto'?Number(temperRoot):(activeKey()?.tonic??0);
+const temperOffset=m=>temperament==='equal'?0:offsetCents(temperament,temperRootPc(),m);
+function offsetLabel(){
+  const base=translate(`基準 A4 = ${tunerReference} Hz（実音）`);
+  return temperament==='equal'?base:`${base} · ${translate(temperament==='just'?'純正律':'ピタゴラス音律')} ${TONIC_NAMES[temperRootPc()]}`;
+}
+$('#temperament').value=temperament;$('#temper-root').value=temperRoot;$('#temper-root-wrap').hidden=temperament==='equal';
+for(const id of ['temperament','temper-root'])$('#'+id).addEventListener('change',()=>{
+  temperament=$('#temperament').value;temperRoot=$('#temper-root').value;put('vtm-temperament',temperament);put('vtm-temper-root',temperRoot);
+  $('#temper-root-wrap').hidden=temperament==='equal';setText($('#offset'),offsetLabel());});
+
+/* ---------- practice tools: drone, metronome, range ---------- */
+{
+  const restore=(id,key,ok)=>{const v=get(key);if(v!==null&&ok(v))$(id).value=v;};
+  restore('#drone-note','vtm-drone-note',v=>/^(\d|1[01])$/.test(v));restore('#drone-octave','vtm-drone-octave',v=>['2','3','4','5'].includes(v));
+  restore('#drone-volume','vtm-drone-volume',v=>Number(v)>=5&&Number(v)<=100);$('#drone-fifth').checked=get('vtm-drone-fifth')==='true';
+  restore('#beats','vtm-beats',v=>['2','3','4','5','6'].includes(v));restore('#metro-volume','vtm-metro-volume',v=>Number(v)>=5&&Number(v)<=100);
+}
+const drone=createDrone({ensureAudio,getOutput:()=>playbackBus,getReference:()=>tunerReference});
+const droneParams=()=>({note:12*(Number($('#drone-octave').value)+1)+Number($('#drone-note').value),withFifth:$('#drone-fifth').checked,volume:Number($('#drone-volume').value)/100});
+function droneButton(){const on=drone.on;$('#drone-toggle').setAttribute('aria-pressed',String(on));setLocalizedText($('#drone-toggle'),on?'ドローンを止める':'ドローンを鳴らす');}
+$('#drone-toggle').onclick=async()=>{
+  try{if(drone.on){drone.stop(audio);}else{await drone.update(droneParams());await drone.start();}}catch{message('音を再生できませんでした。もう一度お試しください。');}
+  droneButton();};
+for(const id of ['drone-note','drone-octave','drone-fifth','drone-volume'])$('#'+id).addEventListener(id==='drone-volume'?'input':'change',()=>{
+  put('vtm-drone-note',$('#drone-note').value);put('vtm-drone-octave',$('#drone-octave').value);put('vtm-drone-fifth',String($('#drone-fifth').checked));put('vtm-drone-volume',$('#drone-volume').value);
+  drone.update(droneParams());});
+$('#drone-from-key').onclick=()=>{const k=parseKey($('#key-select').value)||keyState.key;if(!k)return;$('#drone-note').value=String(k.tonic);$('#drone-note').dispatchEvent(new Event('change'));};
+
+const bpmDots=()=>{const host=$('#beat-dots');host.replaceChildren(...Array.from({length:Number($('#beats').value)},(_,i)=>{const d=document.createElement('span');d.className=i===0?'dot accent':'dot';return d;}));};
+const metro=createMetronome({ensureAudio,getOutput:()=>playbackBus,onBeat:i=>{[...$('#beat-dots').children].forEach((d,n)=>d.classList.toggle('on',n===i));}});
+const tapTempo=createTapTempo();
+function setBpm(v,save=true){const b=Math.max(30,Math.min(240,Math.round(v)));$('#bpm-value').textContent=String(b);$('#bpm-slider').value=String(b);metro.set({tempo:b});if(save)put('vtm-bpm',String(b));}
+{const b=Number(get('vtm-bpm'));setBpm(Number.isFinite(b)&&b>=30&&b<=240?b:90,false);}
+metro.set({count:Number($('#beats').value),vol:Number($('#metro-volume').value)/100});bpmDots();
+$('#bpm-down').onclick=()=>setBpm(Number($('#bpm-value').textContent)-1);$('#bpm-up').onclick=()=>setBpm(Number($('#bpm-value').textContent)+1);
+$('#bpm-slider').oninput=()=>setBpm(Number($('#bpm-slider').value));
+$('#bpm-tap').onclick=()=>{const t=tapTempo(performance.now());if(t)setBpm(t);};
+$('#beats').onchange=()=>{put('vtm-beats',$('#beats').value);metro.set({count:Number($('#beats').value)});bpmDots();};
+$('#metro-volume').oninput=()=>{put('vtm-metro-volume',$('#metro-volume').value);metro.set({vol:Number($('#metro-volume').value)/100});};
+$('#metro-toggle').onclick=async()=>{
+  try{if(metro.running)metro.stop();else await metro.start();}catch{message('音を再生できませんでした。もう一度お試しください。');}
+  const on=metro.running;$('#metro-toggle').setAttribute('aria-pressed',String(on));setLocalizedText($('#metro-toggle'),on?'メトロノームを止める':'メトロノームを鳴らす');};
+
+const rangeTracker=createRangeTracker();
+{const l=Number(get('vtm-range-low')),h=Number(get('vtm-range-high'));if(get('vtm-range-low')!==null&&Number.isFinite(l)&&Number.isFinite(h))rangeTracker.load(l,h);}
+function renderRange(){
+  const el=$('#range-result'),l=rangeTracker.low,h=rangeTracker.high;
+  if(l===null){setLocalizedText(el,rangeTracker.measuring?'測定中… 声を出してください':'まだ測定していません');return;}
+  el.textContent=`${translate('最低')} ${noteName(l)} ～ ${translate('最高')} ${noteName(h)}（${translate('約')}${((h-l)/12).toFixed(1)} ${translate('オクターブ')}）${rangeTracker.measuring?' …':''}`;
+}
+function finishRange(){
+  rangeTracker.stop();$('#range-toggle').setAttribute('aria-pressed','false');setLocalizedText($('#range-toggle'),'測定を始める');
+  if(rangeTracker.low!==null){put('vtm-range-low',String(rangeTracker.low));put('vtm-range-high',String(rangeTracker.high));}renderRange();}
+$('#range-toggle').onclick=async()=>{
+  if(rangeTracker.measuring){finishRange();return;}
+  if(!stream&&!await startMic())return;
+  const keep=[rangeTracker.low,rangeTracker.high];rangeTracker.start();
+  $('#range-toggle').setAttribute('aria-pressed','true');setLocalizedText($('#range-toggle'),'測定を終える');renderRange();void keep;};
+$('#range-reset').onclick=()=>{if(rangeTracker.measuring)finishRange();rangeTracker.load(null,null);put('vtm-range-low','');put('vtm-range-high','');renderRange();};
+renderRange();
+
+/* ---------- install / offline ---------- */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
+let installPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#install-app').hidden=false;});
+addEventListener('appinstalled',()=>{$('#install-app').hidden=true;installPrompt=null;});
+$('#install-app').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();try{await installPrompt.userChoice;}catch{}installPrompt=null;$('#install-app').hidden=true;};
+
 /* ---------- microphone ---------- */
 async function startMic(automatic=false){
   if(stream||micPending)return !!stream;
@@ -407,6 +484,7 @@ async function startMic(automatic=false){
   }finally{micPending=false;$('#microphone').disabled=false;lockInputSelection();}
 }
 function stopMic(){
+  if(rangeTracker.measuring)finishRange();
   cancelNoise();$('#mic-level').value=0;setLocalizedText($('#mic-level-status'),'マイク停止中');sessionRecorder?.stop();
   cancelAnimationFrame(frame);source?.disconnect();analyser?.disconnect();
   if(stream)for(const t of stream.getTracks()){t.onended=null;t.stop();}
@@ -428,9 +506,10 @@ function tick(now){
     const hz=detectPitch(reduced,audio.sampleRate/2,threshold),raw=hz?frequencyToMidi(hz*(440/tunerReference)):null;
     setLocalizedText($('#mic-level-status'),inputStatus(level,threshold,hz,floor));
     displayMidi=smoothPitch(displayMidi,raw,rc.weight);
-    tuning=updateTuning(tuning,displayMidi,now);
-    history.push({time:now/1000,midi:displayMidi,inTune:tuning.locked});history=history.filter(p=>p.time>now/1000-32);
-    updateReadout(hz,now);keyAssistTick(now);
+    const tunedMidi=Number.isFinite(displayMidi)?displayMidi-temperOffset(displayMidi)/100:displayMidi;
+    tuning=updateTuning(tuning,tunedMidi,now);
+    history.push({time:now/1000,midi:tunedMidi,inTune:tuning.locked});history=history.filter(p=>p.time>now/1000-32);
+    updateReadout(hz,now);keyAssistTick(now);if(rangeTracker.measuring&&rangeTracker.update(hz?displayMidi:null,now))renderRange();
   }
   draw();frame=requestAnimationFrame(tick);
 }
