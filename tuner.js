@@ -203,6 +203,8 @@ function setPitchHeight(v){const h=Math.max(75,Math.min(400,Math.round(v/5)*5));
 $('#pitch-height').oninput=()=>setPitchHeight(Number($('#pitch-height').value));
 $('#height-down').onclick=()=>setPitchHeight(Number($('#pitch-height').value)-5);
 $('#height-up').onclick=()=>setPitchHeight(Number($('#pitch-height').value)+5);
+{const f=get('vtm-follow-mode');if(['center','edge'].includes(f))$('#follow-mode').value=f;}
+$('#follow-mode').onchange=()=>put('vtm-follow-mode',$('#follow-mode').value);
 $('#hit-band').onchange=()=>{put('vtm-hit-band',String($('#hit-band').checked));draw();};
 $('#line-width').onchange=()=>{put('vtm-line-width',$('#line-width').value);draw();};
 $('#height-reset').onclick=()=>setPitchHeight(100);
@@ -340,7 +342,7 @@ function draw(target=null){
   if(target){ctx.fillStyle=dark?'#090c10':'#fafbf7';ctx.fillRect(0,0,w,h);}
   const viewTime=performance.now();
   if(!target){
-    if($('#range').value==='auto')viewCenter=pitchFollower.update(viewCenter,displayMidi,(viewTime-lastViewTime)/1000,Number($('#pitch-span').value));
+    if($('#range').value==='auto')viewCenter=pitchFollower.update(viewCenter,displayMidi,(viewTime-lastViewTime)/1000,Number($('#pitch-span').value),$('#follow-mode').value);
     else{viewCenter=Number($('#range').value)+3.5;pitchFollower.reset();}
     lastViewTime=viewTime;
   }

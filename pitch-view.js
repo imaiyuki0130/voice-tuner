@@ -1,11 +1,12 @@
 // Move the viewport independently of the live pitch trace.
-export function followPitch(center, midi, elapsed, span = 24) {
+export function followPitch(center, midi, elapsed, span = 24, mode = 'edge') {
   if (!Number.isFinite(midi) || !Number.isFinite(elapsed)) return center;
   const distance = midi - center;
-  const deadBand = Math.max(2, span * .25);
+  // 'center' keeps the voice close to the middle of the graph; 'edge' only moves when it nears the top or bottom
+  const deadBand = mode === 'center' ? .5 : Math.max(2, span * .25);
   if (Math.abs(distance) <= deadBand) return center;
   const target = midi - Math.sign(distance) * deadBand;
-  const blend = 1 - Math.exp(-Math.max(0, Math.min(elapsed, .05)) / .4);
+  const blend = 1 - Math.exp(-Math.max(0, Math.min(elapsed, .05)) / (mode === 'center' ? .25 : .4));
   return center + (target - center) * blend;
 }
 
@@ -15,7 +16,7 @@ export function createPitchFollower() {
   let samples = [];
   return {
     reset() { samples = []; },
-    update(center, midi, elapsed, span = 24) {
+    update(center, midi, elapsed, span = 24, mode = 'edge') {
       if (!Number.isFinite(midi)) { samples = []; return center; }
       const dt = Math.max(0, Math.min(Number.isFinite(elapsed) ? elapsed : 0, .05));
       if (!dt) return center;
@@ -30,7 +31,7 @@ export function createPitchFollower() {
       const sorted = [...samples].sort((a,b) => a.midi - b.midi);
       let weight = 0, median = midi;
       for (const sample of sorted) { weight += sample.duration; if (weight >= total / 2) { median = sample.midi; break; } }
-      return followPitch(center, median, dt, span);
+      return followPitch(center, median, dt, span, mode);
     }
   };
 }
