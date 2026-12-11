@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c1118">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Voice Tuner">
 <meta name="description" content="声や楽器の音程を、見て合わせるチューナー。マイクの音は端末内で解析し、送信しません。">
 <title>Voice Tuner</title>
 <meta name="claude:search" content="A voice and instrument tuner for the browser. Shows the note name, how many cents sharp or flat, and a live pitch graph beside a piano keyboard, with many display, microphone and keyboard settings and a recorder. Dark studio skin by default with a light atelier skin. Audio stays on the device.">
@@ -42,6 +46,7 @@
     <button class="primary" id="microphone" type="button">マイクを開始</button>
     <div class="level-row"><label for="mic-level">マイクの入力レベル</label><meter id="mic-level" max="100" min="0" value="0"></meter></div>
     <p class="hint" id="mic-level-status">マイク停止中</p>
+    <p class="hint" id="wake-note" hidden></p>
   </section>
 
   <div class="keyboard-drawer"><section class="panel keyboard-panel"><div class="panel-heading"><label>鍵盤の高さ<select id="octave"><option value="48">C3–C4</option><option selected value="60">C4–C5</option><option value="72">C5–C6</option></select></label></div><div aria-label="鍵盤" class="keyboard" id="keyboard"></div></section></div>
@@ -51,6 +56,7 @@
 
   <section class="panel practice-tools" aria-label="練習ツール">
     <div class="panel-heading"><div><p class="eyebrow">TOOLS</p><h2>練習ツール</h2></div></div>
+    <p class="hint" id="ios-audio-hint" hidden>iPhoneは、マナーモード（消音スイッチ）がオンだと、ドローンやメトロノームの音が鳴らないことがあります。鳴らないときはスイッチを確認してください。イヤホンを使うと、マイクが音を拾いません。</p>
     <details class="tool" id="tool-drone"><summary>ドローン（持続音）</summary><div class="tool-body">
       <p class="hint">基準の音を鳴らし続けます。この音に合わせて歌うと、音程の感覚がつかみやすくなります。</p>
       <div class="tool-row"><label>音<select id="drone-note"><option data-i18n-skip="" value="0">C</option><option data-i18n-skip="" value="1">C♯</option><option data-i18n-skip="" value="2">D</option><option data-i18n-skip="" value="3">E♭</option><option data-i18n-skip="" value="4">E</option><option data-i18n-skip="" value="5">F</option><option data-i18n-skip="" value="6">F♯</option><option data-i18n-skip="" value="7">G</option><option data-i18n-skip="" value="8">A♭</option><option data-i18n-skip="" value="9">A</option><option data-i18n-skip="" value="10">B♭</option><option data-i18n-skip="" value="11">B</option></select></label><label>高さ<select id="drone-octave"><option value="2">2（低）</option><option selected="" value="3">3</option><option value="4">4</option><option value="5">5（高）</option></select></label><label class="check-row"><input id="drone-fifth" type="checkbox">5度の音も重ねる</label></div>

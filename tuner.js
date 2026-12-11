@@ -131,8 +131,12 @@ function applyPlotAppearance(save=false){
 
 /* ---------- keyboards ---------- */
 function styleKey(button,midi){const a=keyAppearance(writtenMidi(midi),keyboardColors,blackKeyStyle);button.classList.toggle('colored-key',keyboardColors);button.style.setProperty('--key-background',a.background);button.style.setProperty('--key-foreground',a.foreground);button.style.setProperty('--key-band',a.band||'transparent');}
+// iOS Safari: lets sound play even with the silent switch on, and allows the mic and sound together
+function setAudioSession(){try{if(navigator.audioSession)navigator.audioSession.type=stream?'play-and-record':'playback';}catch{}}
+function onAudioState(){if(audio.state==='running')return;if(stream)message('電話などで音声が中断されました。「マイクを停止」を押してから、もう一度マイクを開始してください。');}
 async function ensureAudio(){
-  if(!audio){audio=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});recordMix=audio.createMediaStreamDestination();playbackBus=createPlaybackBus(audio,recordMix,$('#playback-volume').value);}
+  setAudioSession();
+  if(!audio){audio=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});recordMix=audio.createMediaStreamDestination();playbackBus=createPlaybackBus(audio,recordMix,$('#playback-volume').value);audio.addEventListener('statechange',onAudioState);}
   if(audio.state!=='running')await audio.resume();return audio;
 }
 const heldKeyboard=createHeldKeyboard({ensureAudio,getOutput:()=>playbackBus,getInstrument:()=>keyboardInstrument,getReference:()=>tunerReference,getLatch:()=>pitchHold,canPlay:()=>true,onError:()=>message('鍵盤の音を開始できませんでした。もう一度お試しください。')});
@@ -193,8 +197,8 @@ $('#reading-align').onchange=()=>{document.body.dataset.readingAlign=$('#reading
 
 /* ---------- display settings ---------- */
 function resizePitchPlot(){
-  const height=Number($('#pitch-height').value),phone=matchMedia('(max-width:899px)').matches;
-  const base=phone?Math.max(240,Math.min(480,innerHeight-(innerHeight<720?420:380))):Math.max(420,Math.min(760,innerHeight-210));
+  const height=Number($('#pitch-height').value),phone=matchMedia('(max-width:699px)').matches,landscape=matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+  const base=landscape?Math.max(150,innerHeight-110):phone?Math.max(220,Math.min(520,innerHeight-Math.max(300,($('#plot').getBoundingClientRect().top+scrollY))-120)):Math.max(420,Math.min(760,innerHeight-210));
   $('#plot').style.height=`${Math.round(base*height/100)}px`;
   setLocalizedText($('#height-value'),`${height}%`);setLocalizedAttribute($('#pitch-height'),'aria-valuetext',`標準の${height}パーセント`);
   $('#height-down').disabled=height<=75;$('#height-up').disabled=height>=400;draw();
@@ -351,7 +355,7 @@ function draw(target=null){
   if(!target)drawPitchKeyboard(low,high,top,bottom,keyWidth);
   const step=(bottom-top)/(high-low);
   if(tuning.note!==null){const a=tuning.note;ctx.fillStyle=(tuning.locked?colors.hit:selectedPitchColors(dark).normal)+'22';ctx.fillRect(left,y(a)-step/2,plotW+2,step);}
-  ctx.font='12px sans-serif';ctx.lineWidth=1;
+  ctx.font='14px sans-serif';ctx.lineWidth=1;
   for(let m=Math.ceil(low);m<=Math.floor(high);m++){const kl=keyScale&&$('#key-lines').checked;ctx.globalAlpha=kl&&!keyScale.has(keyPc(m))?.4:1;ctx.lineWidth=kl&&keyScale.has(keyPc(m))?(keyPc(m)===keyTonic?2.2:1.6):1;ctx.strokeStyle=writtenMidi(m)%12===0?(dark?'#4d6760':'#bdcabe'):(dark?'#22302c':'#e6e9df');if(skin()==='studio'&&dark)ctx.strokeStyle=writtenMidi(m)%12===0?colors.gridC:colors.grid;if(kl&&keyScale.has(keyPc(m)))ctx.strokeStyle=keyPc(m)===keyTonic?(selectedPitchColors(dark).match):(dark?'#4f8774':'#7fa793');ctx.beginPath();ctx.moveTo(left,y(m));ctx.lineTo(w-8,y(m));ctx.stroke();}ctx.globalAlpha=1;ctx.lineWidth=1;
   if($('#hit-band').checked){
     // every note gets a +-5 cent "hit zone" and small +-10 / +-25 cent ticks, so how far off you are can be read from the graph
@@ -471,6 +475,7 @@ async function startMic(automatic=false){
     analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate).fftSize;analyser.smoothingTimeConstant=0;
     source.connect(analyser);source.connect(recordMix);buffer=new Float32Array(analyser.fftSize);
     const track=stream.getAudioTracks()[0];
+    track.onmute=()=>message('マイクの音声が一時的に止まりました。通話や他のアプリが使っていないか確認してください。');
     track.onended=()=>{stopMic();message('マイク入力が切断されました。接続を確認して入力を選び直してください。');void refreshInputs();};
     const settings=track.getSettings(),activeId=settings.deviceId;
     setLocalizedText($('#echo-status'),echoStatus(settings));
@@ -478,6 +483,7 @@ async function startMic(automatic=false){
     history=[];setLocalizedText($('#microphone'),'マイクを停止');$('#microphone').setAttribute('aria-pressed','true');
     message(selected&&activeId&&activeId!==selected?'ブラウザーが別の入力を使用しています。「使用中の入力」を確認してください。':'マイクを使用中です。声は端末内で解析しています。');
     try{wake=await navigator.wakeLock?.request('screen');}catch{}
+    setAudioSession();$('#wake-note').hidden=false;setLocalizedText($('#wake-note'),wake?'歌っている間は、画面が暗くなりません。':'この端末では、画面を暗くしない機能が使えません。画面が消えるとマイクが止まるので、端末の自動ロックを長めにしてください。');
     lastAnalysis=0;frame=requestAnimationFrame(tick);void refreshInputs();return true;
   }catch(e){
     stopMic();
@@ -490,7 +496,7 @@ function stopMic(){
   cancelNoise();$('#mic-level').value=0;setLocalizedText($('#mic-level-status'),'マイク停止中');sessionRecorder?.stop();
   cancelAnimationFrame(frame);source?.disconnect();analyser?.disconnect();
   if(stream)for(const t of stream.getTracks()){t.onended=null;t.stop();}
-  stream=source=analyser=null;try{wake?.release();}catch{}wake=null;
+  stream=source=analyser=null;try{wake?.release();}catch{}wake=null;$('#wake-note').hidden=true;setAudioSession();
   setLocalizedText($('#microphone'),'マイクを開始');$('#microphone').setAttribute('aria-pressed','false');
   setLocalizedText($('#active-input'),'使用中の入力：停止中');setLocalizedText($('#echo-status'),'マイク開始後に適用状態を表示します。');
   lockInputSelection();lastHeard=0;resetReadout();draw();
@@ -515,7 +521,7 @@ function tick(now){
   }
   draw();frame=requestAnimationFrame(tick);
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){heldKeyboard.stopAll();if(stream){stopMic();message('画面を離れたためマイクを停止しました。');}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audio&&audio.state!=='running'&&(drone.on||metro.running))audio.resume().catch(()=>{});if(document.hidden){heldKeyboard.stopAll();if(stream){stopMic();message('画面を離れたためマイクを停止しました。');}}});
 
 /* ---------- recording, playback overlay ---------- */
 sessionRecorder=createSessionRecorder({startMic,getAudio:()=>recordMix.stream,redraw:draw});
@@ -553,3 +559,11 @@ syncPitchHold();syncInstrument();applyPlotAppearance();
 initLanguage();
 setLocalizedText($('#offset'),`基準 A4 = ${tunerReference} Hz（実音）`);
 resizePitchPlot();
+
+/* ---------- phone / tablet comfort ---------- */
+// iOS Safari would zoom the whole page on a pinch; on the graph the pinch is ours
+for(const el of [$('#plot'),$('.keyboard-drawer')])el?.addEventListener('gesturestart',e=>e.preventDefault());
+// keep the sticky mic button just above the ad banner
+{const ad=$('#ad-slot'),set=()=>document.documentElement.style.setProperty('--ad-h',ad.hidden?'env(safe-area-inset-bottom,0px)':`${ad.offsetHeight}px`);
+ new ResizeObserver(set).observe(ad);new MutationObserver(set).observe(ad,{attributes:true,attributeFilter:['hidden']});set();}
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))$('#ios-audio-hint').hidden=false;

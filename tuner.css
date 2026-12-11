@@ -17,13 +17,13 @@ html[data-skin=atelier]{
 .plot[data-theme=light]{--plot:#fafbf8;--grid:#e4eae6;--grid-c:#bdcabf;--pk-w:#fdfdfa;--pk-w-ink:#16302c;--pk-b:#2d4540;--pk-b-ink:#e7efed;--pk-line:#9fb1a9;--plot-text:#6d756a}
 
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%;touch-action:manipulation;overscroll-behavior-y:contain}
 body{min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--trace);outline-offset:3px}
 [hidden]{display:none!important}
-.hint{margin:0;font-size:12px;color:var(--mute);line-height:1.7}
+.hint{margin:0;font-size:13px;color:var(--mute);line-height:1.7}
 
 .top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.01em}
@@ -59,7 +59,7 @@ body[data-reading-align=right] .reading{justify-content:flex-end;text-align:righ
 .pitch-key.colored-key.accidental{box-shadow:inset 6px 0 0 var(--key-band),2px 1px 2px #0002}
 .pitch-key.playing{background:#c7b276;color:#142f2b}
 .pitch-key.in-tune{background:var(--hit);color:#04231a;font-weight:800}
-.plot .legend{position:absolute;right:10px;bottom:6px;display:flex;gap:12px;font-size:11px;color:var(--plot-text);background:color-mix(in srgb,var(--plot) 88%,transparent);padding:2px 6px;border-radius:6px;z-index:2}
+.plot .legend{position:absolute;right:10px;bottom:6px;display:flex;gap:12px;font-size:13px;color:var(--plot-text);background:color-mix(in srgb,var(--plot) 88%,transparent);padding:2px 6px;border-radius:6px;z-index:2}
 .plot .legend>span:first-child{color:var(--pitch-color,var(--trace))}
 .plot .hit-legend{color:var(--match-color,var(--match))}
 .tuner-replay{position:absolute;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:auto 1fr;gap:8px;padding:10px}
@@ -70,7 +70,7 @@ body[data-reading-align=right] .reading{justify-content:flex-end;text-align:righ
 .pitch-hold-controls button[aria-pressed=true]{background:var(--fill);color:var(--on-fill);border-color:var(--fill);font-weight:800}
 .pitch-tone{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
 .pitch-hold-controls .hint{flex-basis:100%}
-.gesture-tip{margin:0;font-size:12px;color:var(--mute);line-height:1.7}
+.gesture-tip{margin:0;font-size:13px;color:var(--mute);line-height:1.7}
 
 /* controls */
 .controls{display:grid;gap:8px}
@@ -79,12 +79,12 @@ body[data-reading-align=right] .reading{justify-content:flex-end;text-align:righ
 .primary:disabled{opacity:.6}
 .level-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
 .level-row meter{flex:1;height:14px}
-.status{margin:0;font-size:13px;color:var(--mute);line-height:1.7}
+.status{margin:0;font-size:14px;color:var(--mute);line-height:1.7}
 
 /* panels */
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 16px}
 .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-.panel h2{margin:0;font-size:17px}.eyebrow{margin:0 0 2px;font-size:11px;letter-spacing:.14em;color:var(--mute)}
+.panel h2{margin:0;font-size:17px}.eyebrow{margin:0 0 2px;font-size:12px;letter-spacing:.14em;color:var(--mute)}
 .panel p{margin:6px 0;font-size:13px;color:var(--ink2);line-height:1.7}
 label{font-size:14px;color:var(--ink2)}
 select,input[type=number],input[type=text]{min-height:46px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--sunk);padding:0 12px;max-width:100%}
@@ -101,7 +101,7 @@ select,input[type=number],input[type=text]{min-height:46px;border-radius:var(--r
 
 /* piano keys (scrolling keyboard + settings preview) */
 .keyboard{position:relative;display:flex;touch-action:manipulation}
-.key{border:1px solid #6b7b80;font-size:12px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;border-radius:0 0 6px 6px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.key{border:1px solid #6b7b80;font-size:13px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;border-radius:0 0 6px 6px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .key.white{background:linear-gradient(#f4f7f5,#d9e1de);color:#16302c}
 .key.black{background:linear-gradient(#2a3846,#0b1219);color:#e7efed;border-color:#05090d}
 .key.colored-key.white{background:var(--key-background);color:var(--key-foreground)}
@@ -161,7 +161,7 @@ dialog::backdrop{background:#04080ccc}
 .sheet-sub{border-top:1px solid var(--line);padding-top:14px}.sheet-sub h3{margin:0;font-size:15px}
 .settings-page a.hint{color:var(--mute)}
 
-@media (min-width:900px){
+@media (min-width:700px){
  .stage{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto auto auto auto auto 1fr;grid-template-areas:"read graph" "ctrl graph" "key graph" "rec graph" "tools graph" "msg graph" ". graph";column-gap:28px;row-gap:14px;padding:24px 28px;align-content:start}
  .readout{grid-area:read}.graph-wrap{grid-area:graph;align-self:start}.controls{grid-area:ctrl}.keyboard-drawer{grid-area:key}.session-recording{grid-area:rec}.practice-tools{grid-area:tools}#message{grid-area:msg}
 }
@@ -210,3 +210,49 @@ dialog::backdrop{background:#04080ccc}
 .range-result{margin:0!important;font-size:18px!important;font-weight:700;color:var(--ink)!important}
 .record-actions button{white-space:nowrap}
 .session-recording .panel-heading{flex-wrap:wrap}
+
+/* ---- phones and tablets ---- */
+button:not(.key):not(.pitch-key){min-height:44px}
+.key-badge button{min-height:44px}
+.reading{flex-wrap:wrap}
+@media (min-width:700px) and (max-width:899px){
+ .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;padding:18px 20px}
+ #note{font-size:clamp(64px,13vw,104px)}
+}
+/* portrait phone: the mic button stays reachable, just above the ad */
+@media (max-width:699px){
+ .controls{display:contents}
+ #microphone,#microphone[aria-pressed=true]{background:var(--bg)}
+ #microphone:not([aria-pressed=true]){background:var(--fill)}
+ #microphone{position:sticky;bottom:calc(var(--ad-h,0px) + 8px);z-index:4;box-shadow:0 0 0 8px var(--bg),0 -6px 14px 8px color-mix(in srgb,var(--bg) 80%,transparent)}
+ /* settings slide up from the bottom like a sheet */
+ dialog#app-settings{margin:auto 0 0;width:100%;max-width:100%;max-height:92dvh;border-radius:22px 22px 0 0;border-bottom:0;animation:sheet-up .22s ease-out}
+ .settings-top::before{content:"";position:absolute;top:6px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line2)}
+ .settings-top{padding-top:20px}
+ .settings-tabs{top:93px}
+}
+@media (max-width:699px) and (max-height:760px) and (orientation:portrait){
+ .top{padding:6px 14px}.icon-btn{width:44px;height:44px}
+ .stage{gap:10px;padding:10px 16px 16px}
+ #note{font-size:64px}.meter{height:92px}.note-meta{padding-bottom:4px}
+ .verdict{font-size:16px}
+}
+@keyframes sheet-up{from{transform:translateY(36px);opacity:.4}to{transform:none;opacity:1}}
+/* phone held sideways: graph on the left, readout and buttons on the right */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1000px){
+ .top{padding:4px 14px}.icon-btn{width:44px;height:44px}
+ .stage{grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:auto auto auto auto auto auto 1fr;grid-template-areas:"graph read" "graph ctrl" "graph key" "graph rec" "graph tools" "graph msg" "graph .";column-gap:16px;row-gap:8px;padding:8px 14px 12px}
+ .stage>*{align-self:start}
+ .controls{display:grid;position:static;margin:0;padding:0}
+ #microphone,#microphone[aria-pressed=true]{position:static;box-shadow:none}
+ #microphone[aria-pressed=true]{background:transparent}
+ .graph-wrap{position:sticky;top:6px}
+ .reading{gap:10px}
+ #note{font-size:clamp(48px,16vh,72px)}
+ .meter{height:84px}
+ .plot{height:auto}
+ .readout,.controls{min-width:0}
+ .graph-wrap{padding:6px}
+ .note-meta{padding-bottom:4px}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:760px){.stage{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Tuner 端末表示の確認</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#1a1f26;color:#e7efed;font-family:"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#10151b;border-bottom:1px solid #2a3440}
+header h1{font-size:15px;margin:0 10px 0 0}
+button{min-height:40px;border-radius:10px;border:1px solid #3c4d5d;background:#1b2531;color:inherit;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
+button[aria-pressed=true]{background:#5ee6b8;color:#04231a;border-color:#5ee6b8;font-weight:700}
+.sep{width:1px;height:26px;background:#2a3440;margin:0 4px}
+main{flex:1;display:grid;place-items:center;padding:18px;overflow:auto}
+.stage{position:relative}
+.frame{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:42px;background:#000;padding:12px;box-shadow:0 0 0 2px #3c4d5d,0 20px 50px #000a}
+.frame.tablet{border-radius:30px;padding:14px}
+.frame iframe{display:block;width:100%;height:100%;border:0;border-radius:30px;background:#0c1118}
+.frame.tablet iframe{border-radius:18px}
+.note{padding:6px 14px 14px;font-size:12px;color:#8c9d9a;line-height:1.7}
+code{color:#b7c6c3}
+</style>
+</head>
+<body>
+<header>
+  <h1>端末表示の確認</h1>
+  <span id="devices"></span>
+  <span class="sep"></span>
+  <button id="rotate" type="button">縦／横を切り替え</button>
+  <button id="reload" type="button">再読み込み</button>
+</header>
+<main><div class="stage" id="stage"><div class="frame" id="frame"><iframe id="view" src="index.html" allow="microphone; autoplay; fullscreen; wake-lock" title="Voice Tuner"></iframe></div></div></main>
+<p class="note">実際の端末の画面幅（CSSピクセル）で表示します。画面に収まらないときは自動で縮小します。マイクを使う確認は、このページをHTTPSで開いたときに、枠の中の「マイクを開始」からできます。実機でのタッチ操作・消音スイッチ・画面の回転の確認は、実際の端末でも行ってください。</p>
+<script>
+const DEVICES=[
+  {id:'se',name:'iPhone SE',w:375,h:667},
+  {id:'ip',name:'iPhone 15',w:393,h:852},
+  {id:'ipm',name:'iPhone Pro Max',w:430,h:932},
+  {id:'and',name:'Android',w:412,h:915},
+  {id:'mini',name:'iPad mini',w:744,h:1133,tablet:true},
+  {id:'pad',name:'iPad',w:820,h:1180,tablet:true},
+  {id:'pro',name:'iPad Pro 12.9',w:1024,h:1366,tablet:true}
+];
+let cur=DEVICES[1],landscape=false;
+const wrap=document.getElementById('devices'),frame=document.getElementById('frame'),view=document.getElementById('view'),stage=document.getElementById('stage');
+for(const d of DEVICES){const b=document.createElement('button');b.type='button';b.textContent=d.name;b.dataset.id=d.id;b.onclick=()=>{cur=d;fit();};wrap.append(b);}
+function fit(){
+  const pad=frame.classList.contains('tablet')?14:12;
+  frame.classList.toggle('tablet',!!cur.tablet);
+  const w=landscape?cur.h:cur.w,h=landscape?cur.w:cur.h;
+  frame.style.width=(w+pad*2)+'px';frame.style.height=(h+pad*2)+'px';
+  const aw=innerWidth-40,ah=innerHeight-150,k=Math.min(1,aw/(w+pad*2),ah/(h+pad*2));
+  frame.style.transform=`scale(${k})`;
+  stage.style.width=(w+pad*2)*k+'px';stage.style.height=(h+pad*2)*k+'px';
+  for(const b of wrap.children)b.setAttribute('aria-pressed',String(b.dataset.id===cur.id));
+  document.getElementById('rotate').setAttribute('aria-pressed',String(landscape));
+}
+document.getElementById('rotate').onclick=()=>{landscape=!landscape;fit();};
+document.getElementById('reload').onclick=()=>{view.contentWindow.location.reload();};
+addEventListener('resize',fit);
+const q=new URLSearchParams(location.search);
+if(q.get('d')){const d=DEVICES.find(x=>x.id===q.get('d'));if(d)cur=d;}
+if(q.get('r')==='1')landscape=true;
+fit();
+</script>
+</body>
+</html>
