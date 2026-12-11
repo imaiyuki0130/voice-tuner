@@ -43,7 +43,7 @@ body[data-reading-align=right] .reading{justify-content:flex-end;text-align:righ
 #note[data-idle]{color:var(--line2);font-size:clamp(56px,16vw,88px)}
 .note-meta{display:grid;gap:4px;padding-bottom:10px;color:var(--ink2);font-size:14px;min-width:0}
 .note-meta span:first-child{font-size:18px;color:var(--ink)}
-.meter{width:100%;height:84px;display:block}
+.meter{width:100%;height:112px;display:block}
 .verdict{margin:0;font-weight:700;font-size:17px;color:var(--ink2);min-height:1.6em}
 .verdict[data-state=hit]{color:var(--hit)}.verdict[data-state=flat]{color:var(--flat)}.verdict[data-state=sharp]{color:var(--sharp)}
 

@@ -75,7 +75,7 @@ function contrast(a,b){const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i
 let colors={};
 function readColors(){const s=getComputedStyle($('#plot')),v=n=>s.getPropertyValue(n).trim();
   const root_=getComputedStyle(root),r=n=>root_.getPropertyValue(n).trim();
-  colors={plot:v('--plot'),grid:v('--grid'),gridC:v('--grid-c'),text:v('--plot-text'),hit:r('--hit'),flat:r('--flat'),sharp:r('--sharp'),mute:r('--mute'),line:r('--line2')};}
+  colors={plot:v('--plot'),grid:v('--grid'),gridC:v('--grid-c'),text:v('--plot-text'),hit:r('--hit'),flat:r('--flat'),sharp:r('--sharp'),mute:r('--mute'),line:r('--line2'),ink:r('--ink')};}
 function applyPlotAppearance(save=false){
   const dark=plotDark(),pc=selectedPitchColors(dark),bg=dark?(skin()==='studio'?'#090c10':'#0e1a18'):'#fafbf8';
   $('#plot').dataset.theme=dark?'dark':'light';
@@ -256,13 +256,32 @@ function drawMeter(){
   const r=Math.min(devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);}
   const ctx=canvas.getContext('2d');ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
-  const pad=10,s=pad,e=w-pad,mid=(s+e)/2,axis=h*.46;
-  ctx.fillStyle=colors.hit+'22';ctx.fillRect(mid-(e-s)*.05,axis-20,(e-s)*.1,40);
-  ctx.lineWidth=2;ctx.lineCap='round';
-  for(let ct=-50;ct<=50;ct+=5){const x=s+(ct+50)/100*(e-s),major=ct%25===0;ctx.strokeStyle=ct<0?colors.flat:ct>0?colors.sharp:colors.hit;ctx.globalAlpha=major?1:.7;ctx.beginPath();ctx.moveTo(x,axis-(major?16:9));ctx.lineTo(x,axis+(major?16:9));ctx.stroke();}
-  ctx.globalAlpha=1;ctx.fillStyle=colors.mute;ctx.font='12px sans-serif';ctx.textBaseline='alphabetic';
-  ctx.textAlign='left';ctx.fillText('−50',s,h-8);ctx.textAlign='center';ctx.fillText('0',mid,h-8);ctx.textAlign='right';ctx.fillText('+50',e,h-8);
-  if(tuning.note!==null){const x=s+(Math.max(-50,Math.min(50,tuning.cents))+50)/100*(e-s),col=tuning.locked?colors.hit:tuning.cents<0?colors.flat:colors.sharp;ctx.shadowColor=col;ctx.shadowBlur=12;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x-4,axis-24,8,48,4);ctx.fill();ctx.shadowBlur=0;}
+  const pad=12,s=pad,e=w-pad,mid=(s+e)/2,X=c=>s+(Math.max(-50,Math.min(50,c))+50)/100*(e-s);
+  const ty=34,th=26,mono='"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif';
+  // direction words: where "low" and "high" are
+  ctx.font=`700 14px ${mono}`;ctx.textBaseline='alphabetic';
+  ctx.textAlign='left';ctx.fillStyle=colors.flat;ctx.fillText(translate('♭ 低い'),s,18);
+  ctx.textAlign='right';ctx.fillStyle=colors.sharp;ctx.fillText(translate('高い ♯'),e,18);
+  ctx.textAlign='center';ctx.fillStyle=colors.hit;ctx.fillText(translate('ぴったり'),mid,18);
+  // track: three zones, the in-tune zone (±5 cents) clearly marked
+  ctx.save();ctx.beginPath();ctx.roundRect(s,ty,e-s,th,th/2);ctx.clip();
+  ctx.fillStyle=colors.flat+'38';ctx.fillRect(s,ty,X(-5)-s,th);
+  ctx.fillStyle=colors.sharp+'38';ctx.fillRect(X(5),ty,e-X(5),th);
+  ctx.fillStyle=colors.hit+'66';ctx.fillRect(X(-5),ty,X(5)-X(-5),th);
+  // fill from the centre to the current pitch, so the size of the gap reads at a glance
+  if(tuning.note!==null){const c=Math.max(-50,Math.min(50,tuning.cents)),col=tuning.locked?colors.hit:c<0?colors.flat:colors.sharp;
+    ctx.fillStyle=col+'cc';ctx.fillRect(Math.min(mid,X(c)),ty,Math.abs(X(c)-mid),th);}
+  ctx.restore();
+  ctx.strokeStyle=colors.line;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(s,ty,e-s,th,th/2);ctx.stroke();
+  // ticks and numbers under the track
+  ctx.lineCap='round';ctx.font=`600 13px ${mono}`;ctx.textAlign='center';
+  for(let ct=-50;ct<=50;ct+=10){const x=X(ct),major=ct%25===0||ct===0||Math.abs(ct)===50;ctx.strokeStyle=ct===0?colors.hit:colors.mute;ctx.lineWidth=major?2.5:1.5;ctx.beginPath();ctx.moveTo(x,ty+th+4);ctx.lineTo(x,ty+th+(major?13:9));ctx.stroke();}
+  ctx.fillStyle=colors.mute;
+  for(const ct of [-50,-25,0,25,50]){ctx.textAlign=ct===-50?'left':ct===50?'right':'center';ctx.fillText(ct>0?`+${ct}`:ct<0?`−${-ct}`:'0',X(ct),h-6);}
+  // needle: a tall bar with a pointer, always above the track
+  if(tuning.note!==null){const x=X(tuning.cents),col=tuning.locked?colors.hit:tuning.cents<0?colors.flat:colors.sharp;
+    ctx.shadowColor=col;ctx.shadowBlur=12;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x-4,ty-6,8,th+12,4);ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle=colors.ink||'#fff';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-4,ty-6,8,th+12,4);ctx.stroke();}
 }
 function draw(target=null){
   if(target?.recording!==true)target=null;
