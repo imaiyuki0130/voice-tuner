@@ -50,7 +50,7 @@ const skin=()=>root.dataset.skin==='atelier'?'atelier':'studio';
  for(const id of ['mic-sensitivity','playback-volume'])set('#'+id,`cantabile-${id}`,v=>Number.isFinite(Number(v)));
  const h=Number(get('cantabile-pitch-height'));if(Number.isFinite(h)&&h>=75&&h<=400)$('#pitch-height').value=String(Math.round(h/5)*5);
  const echo=get('vtm-echo-cancellation');$('#echo-cancellation').checked=echo===null?false:echo!=='false';
- $('#show-tuner').checked=get('cantabile-show-tuner')!=='false';$('#hit-band').checked=get('vtm-hit-band')!=='false';
+ $('#show-tuner').checked=get('cantabile-show-tuner')!=='false';$('#hit-band').checked=get('vtm-hit-band')!=='false';{const lw=get('vtm-line-width');if(['thin','normal','thick'].includes(lw))$('#line-width').value=lw;}
  $('#note-language').value=noteLanguage;$('#tuner-reference').value=tunerReference;$('#skin').value=skin();
  $('#key-colors-on').checked=keyboardColors;$('#black-key-colors').value=blackKeyStyle;$('#black-key-colors').disabled=!keyboardColors;
  $('#ads-demo').checked=ads;$('#ad-slot').hidden=!ads;
@@ -199,6 +199,7 @@ $('#pitch-height').oninput=()=>setPitchHeight(Number($('#pitch-height').value));
 $('#height-down').onclick=()=>setPitchHeight(Number($('#pitch-height').value)-5);
 $('#height-up').onclick=()=>setPitchHeight(Number($('#pitch-height').value)+5);
 $('#hit-band').onchange=()=>{put('vtm-hit-band',String($('#hit-band').checked));draw();};
+$('#line-width').onchange=()=>{put('vtm-line-width',$('#line-width').value);draw();};
 $('#height-reset').onclick=()=>setPitchHeight(100);
 // on-graph buttons and Shift+wheel change the vertical size (Ctrl+wheel keeps changing the time axis)
 const stepHeight=d=>setPitchHeight(Number($('#pitch-height').value)+d);
@@ -365,8 +366,8 @@ function draw(target=null){
   }
   // outline first, colour second: a continuous line instead of beads
   for(const pass of [0,1])for(const [x1,y1,x2,y2,matched,outside] of segments){
-    const width=matched?5:2.5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
-    if(pass===0){ctx.strokeStyle=dark?'#e6f0eb':'#16302c';ctx.lineWidth=width+2;}else{ctx.strokeStyle=outside?(dark?'#d6a2ff':'#8a3fc7'):matched?pc.match:pc.normal;ctx.lineWidth=width;}
+    const lw={thin:.45,normal:.65,thick:1}[$('#line-width').value]||.65,width=Math.max(1.4,(matched?5:2.5)*lw);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+    if(pass===0){ctx.strokeStyle=dark?'#e6f0eb':'#16302c';ctx.lineWidth=width+Math.max(1,2*lw);}else{ctx.strokeStyle=outside?(dark?'#d6a2ff':'#8a3fc7'):matched?pc.match:pc.normal;ctx.lineWidth=width;}
     ctx.stroke();
   }
   ctx.restore();
