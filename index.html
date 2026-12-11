@@ -26,8 +26,10 @@
 
 <main class="stage">
   <section class="readout" aria-label="いまの音">
+    <div class="sticky-read">
     <div class="reading"><strong id="note" aria-live="off" data-idle="1">♪</strong><div class="note-meta"><span id="frequency">声を出すと音名が表示されます</span><span id="offset">基準 A4 = 440 Hz</span></div></div>
     <div id="meter-wrap"><canvas id="meter" class="meter" role="img" aria-label="音程のずれ"></canvas></div>
+    </div>
     <p id="verdict" class="verdict" role="status" aria-live="polite">マイクを開始してください</p>
     <label class="key-quick"><input id="key-assist-quick" type="checkbox">キーを推定して表示</label>
     <div class="key-badge" id="key-badge" hidden><span class="key-label">キー</span><strong id="key-name" data-i18n-skip></strong><span aria-hidden="true" class="key-conf" id="key-conf"></span><button id="key-lock" type="button">固定</button></div>
@@ -107,6 +109,8 @@
     <label class="tuner-toggle"><input checked="" id="show-tuner" type="checkbox"/>上部のチューナーを表示</label>
     <label class="tuner-toggle"><input checked="" id="hit-band" type="checkbox"/>各音の「当たりの幅」と目盛りを表示（±5セントの帯、±10・±25セントの目盛り）</label>
     <label class="tuner-toggle"><input checked="" id="auto-mic" type="checkbox"/>起動したら自動でマイクをオンにする</label>
+    <label>音名と数値の文字サイズ<select id="note-size"><option value="0.7">最小</option><option value="0.85">小</option><option selected="" value="1">標準</option><option value="1.2">大</option><option value="1.4">最大</option></select></label>
+    <label>音程メーターの大きさ<select id="meter-size"><option value="0.7">最小</option><option value="0.85">小</option><option selected="" value="1">標準</option><option value="1.2">大</option><option value="1.4">最大</option></select></label>
     <label>声の線の太さ<select id="line-width"><option value="thin">細い</option><option selected="" value="normal">標準</option><option value="thick">太い（旧）</option></select></label>
     <label class="note-language-setting">音名の表記<select id="note-language"><option value="en">英語 · C D E F G A B</option><option value="ja">日本語 · ハ ニ ホ ヘ ト イ ロ</option><option value="de">ドイツ語 · C D E F G A H</option><option value="it">イタリア語 · Do Re Mi Fa Sol La Si</option></select></label>
     <label class="note-language-setting reading-align-setting">音名の表示位置<select id="reading-align"><option value="left">左</option><option value="center">中央</option><option value="right">右</option></select></label>

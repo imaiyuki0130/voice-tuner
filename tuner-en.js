@@ -316,6 +316,12 @@ export const english = {
 "音を探しています": "Listening for a note",
 "チューナーを表示してから録画してください。": "Show the tuner before recording.",
 "保存": "Save",
+"音名と数値の文字サイズ": "Note name and number text size",
+"音程メーターの大きさ": "Pitch meter size",
+"最小": "Smallest",
+"小": "Small",
+"大": "Large",
+"最大": "Largest",
 "起動したら自動でマイクをオンにする": "Turn the microphone on automatically at startup",
 "画面を一度タップすると、マイクが動き始めます。": "Tap the screen once to start the microphone.",
 "最新の録画1件のみ保持します。次の録画で置き換わるため、残したい動画は端末に保存してください。": "Only the latest recording is kept. The next recording replaces it, so save any video you want to keep."
