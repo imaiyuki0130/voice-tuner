@@ -83,10 +83,12 @@ function keyAssistTick(now){
   keyFinder.add(tuning.note!==null&&displayMidi!==null?keyPc(tuning.note):null,dt);
   keyState=keyFinder.update($('#key-react').value);refreshKeyScale();updateKeyBadge();
 }
+$('#key-assist-quick').checked=$('#key-assist').checked;
+$('#key-assist-quick').addEventListener('change',()=>{$('#key-assist').checked=$('#key-assist-quick').checked;$('#key-assist').dispatchEvent(new Event('change'));});
 for(const id of ['key-assist','key-select','key-react','key-lines','key-outside'])$('#'+id).addEventListener('change',()=>{
   put('vtm-key-assist',String($('#key-assist').checked));put('vtm-key-select',$('#key-select').value);put('vtm-key-react',$('#key-react').value);put('vtm-key-lines',String($('#key-lines').checked));put('vtm-key-outside',String($('#key-outside').checked));
   if(id==='key-assist'&&$('#key-assist').checked){keyFinder.reset();keyState={key:null,confidence:0,estimating:true};}
-  keyBadgeText='';refreshKeyScale();updateKeyBadge();draw();});
+  $('#key-assist-quick').checked=$('#key-assist').checked;keyBadgeText='';refreshKeyScale();updateKeyBadge();draw();});
 $('#key-lock').onclick=()=>{const sel=$('#key-select');if(parseKey(sel.value))sel.value='auto';else if(keyState.key)sel.value=keyId(keyState.key);sel.dispatchEvent(new Event('change'));};
 refreshKeyScale();updateKeyBadge();
 

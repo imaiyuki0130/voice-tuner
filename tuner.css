@@ -179,3 +179,4 @@ dialog::backdrop{background:#04080ccc}
 .pitch-key.out-key{opacity:.4}
 .pitch-key.in-key{font-weight:800}
 .pitch-key.key-tonic{box-shadow:inset 6px 0 0 var(--match)}
+.key-quick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink2);cursor:pointer}.key-quick input{width:22px;height:22px;accent-color:var(--trace)}
