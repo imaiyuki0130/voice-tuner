@@ -473,7 +473,12 @@ async function startMic(automatic=false){
   try{
     setAudioSession();
     const selected=$('#audio-input').value;
-    stream=await navigator.mediaDevices.getUserMedia({audio:microphoneConstraints($('#echo-cancellation').checked,selected),video:false});
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:microphoneConstraints($('#echo-cancellation').checked,selected),video:false});}
+    catch(e1){
+      // some phones reject processing options or a stale device id: retry with the plainest request
+      if(['NotAllowedError','SecurityError'].includes(e1.name))throw e1;
+      try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e2){e2.firstError=e1.name;throw e2;}
+    }
     if(document.hidden){stopMic();return false;}
     try{await resumeMicrophoneAudio(ensureAudio,true,automatic?1500:4000);}
     catch(e){if(e.name!=='AudioGestureRequired')throw e;armAudioResume();message('画面を一度タップすると、マイクが動き始めます。');}
@@ -493,7 +498,7 @@ async function startMic(automatic=false){
     lastAnalysis=0;frame=requestAnimationFrame(tick);void refreshInputs();return true;
   }catch(e){
     stopMic();
-    message(e.name==='AudioGestureRequired'?'マイクを使うには「マイクを開始」をタップしてください。':e.name==='NotAllowedError'?'マイクの使用が許可されていません。ブラウザーのサイト設定で許可してから、もう一度お試しください。':['NotFoundError','OverconstrainedError'].includes(e.name)?'選択したマイクを使用できません。一覧を更新して接続を確認するか、端末の標準入力を選んでください。':'マイクを開始できませんでした。他のアプリの使用状況や接続を確認してください。');
+    message(e.name==='AudioGestureRequired'?'マイクを使うには「マイクを開始」をタップしてください。':e.name==='NotAllowedError'?'マイクの使用が許可されていません。ブラウザーのサイト設定で許可してから、もう一度お試しください。':['NotFoundError','OverconstrainedError'].includes(e.name)?'選択したマイクを使用できません。一覧を更新して接続を確認するか、端末の標準入力を選んでください。':e.name==='NotReadableError'?`マイクを使用できません。通話・録音・他のブラウザのタブなど、他のアプリがマイクを使っていないか確認してください。（${e.name}）`:`マイクを開始できませんでした。他のアプリの使用状況や接続を確認してください。（${e.name||'Error'}${e.firstError?'/'+e.firstError:''}：${String(e.message||'').slice(0,60)}）`);
     return false;
   }finally{micPending=false;$('#microphone').disabled=false;lockInputSelection();}
 }
