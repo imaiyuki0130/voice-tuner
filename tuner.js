@@ -715,8 +715,8 @@ const slotSync=()=>{const p=!$('#promo').hidden;$('#ad-slot').hidden=!(ads||p);$
 const promo=setupPromo({root:$('#promo'),onChange:slotSync});
 $('#promo-sheet').hidden=!amazonActive();   // the Amazon associate notice, only needed once Amazon items are on
 $('#microphone').onclick=()=>{if(stream){userStopped=true;stopMic();message('マイクを停止しました。');}else{userStopped=false;void startMic();}};
-// ギター・ベースはE1（41 Hz）まで、声と管楽器は C2 から。上は C7 付近まで
-const detectRange=()=>getInstrument()==='guitar'?{minHz:38,maxHz:2100}:{minHz:60,maxHz:2100};
+// ギター・ベースは5弦ベースのB0（31 Hz）まで、声と管楽器は C2 から。上は C7 付近まで
+const detectRange=()=>getInstrument()==='guitar'?{minHz:29,maxHz:2100}:{minHz:60,maxHz:2100};
 function tick(now){
   if(!stream)return;
   polyUpdate(now);
