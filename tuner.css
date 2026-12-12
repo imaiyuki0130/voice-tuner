@@ -306,3 +306,20 @@ body[data-reading-align=center] .note-meta span{overflow:visible;text-overflow:c
 .poly-chord{font-size:20px;color:var(--match)}
 .poly-row .hint{grid-column:1/-1;margin:0}
 .pitch-key.poly-hit{box-shadow:inset -8px 0 0 var(--match);font-weight:800}
+
+/* ring view for chord mode replaces the bar meter */
+body[data-poly=on] #meter-wrap{display:none}
+.poly-ring{grid-column:1/-1;width:min(100%,150px);height:150px;justify-self:center;display:block}
+.ring-seg{fill:var(--sunk);stroke:var(--line);stroke-width:1}
+.ring-seg[data-lit=main]{fill:#e5483c;stroke:#e5483c}
+.ring-seg[data-lit=other]{fill:var(--match);stroke:var(--match)}
+.ring-label{fill:var(--ink2);font-size:16px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.ring-label[data-lit]:not([data-lit=""]){fill:#fff}
+.ring-arrow{fill:var(--sunk);stroke:var(--line2);stroke-width:1}
+.ring-arrow[data-on="1"]{fill:var(--hit);stroke:var(--hit)}
+.ring-sub{fill:var(--mute);font-size:15px;font-weight:700;text-anchor:middle}
+.ring-dot{fill:var(--sunk);stroke:var(--line2);stroke-width:1}
+.ring-dot[data-on="1"]{fill:var(--hit);stroke:var(--hit)}
+.poly-row{grid-template-columns:1fr auto}
+body[data-poly=on] .reading,body[data-poly=on] #verdict{display:none}
+body[data-poly=on] .poly-ring{margin-top:4px}

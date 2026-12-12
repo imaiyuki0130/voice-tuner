@@ -29,7 +29,7 @@
     <div class="sticky-read">
       <button type="button" id="instrument-badge" class="instrument-badge" hidden aria-label="楽器モードを変更"></button>
     <div class="reading"><strong id="note" aria-live="off" data-idle="1">♪</strong><div class="note-meta"><span id="frequency">声を出すと音名が表示されます</span><span id="offset">基準 A4 = 440 Hz</span></div></div>
-    <div id="poly-row" class="poly-row" hidden><div id="poly-chips" class="poly-chips"></div><strong id="poly-chord" class="poly-chord" data-i18n-skip></strong><p class="hint">試作機能：2〜3音までの音名を表示します。精度は単音のチューナーより低く、オクターブ違いや近い音は見落とすことがあります。</p></div>
+    <div id="poly-row" class="poly-row" hidden><svg id="poly-ring" class="poly-ring" viewBox="-100 -100 200 200" role="img" aria-label="12音のリング"></svg><div id="poly-chips" class="poly-chips"></div><strong id="poly-chord" class="poly-chord" data-i18n-skip></strong><p class="hint">試作機能：2〜3音までの音名を表示します。精度は単音のチューナーより低く、オクターブ違いや近い音は見落とすことがあります。</p></div>
     <div id="meter-wrap"><canvas id="meter" class="meter" role="img" aria-label="音程のずれ"></canvas></div>
     </div>
     <p id="verdict" class="verdict" role="status" aria-live="polite">マイクを開始してください</p>

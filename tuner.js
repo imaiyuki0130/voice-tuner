@@ -574,20 +574,50 @@ function polyRender(){
   const row=$('#poly-row');row.hidden=!polyOn;if(!polyOn)return;
   const mids=[...polyShown].sort((a,b)=>a-b),chord=mids.length>=3?chordName(mids.map(m=>writtenMidi(m))):null;
   const chips=$('#poly-chips');chips.replaceChildren(...(mids.length?mids.map(m=>{const e=document.createElement('span');e.className='poly-chip';e.textContent=noteName(m);return e;}):[(()=>{const e=document.createElement('span');e.className='poly-chip empty';e.textContent='—';return e;})()]));
-  $('#poly-chord').textContent=chord||'';
+  $('#poly-chord').textContent=chord||'';ringRender();
 }
 function polyUpdate(now){
   if(!polyOn||!polyAnalyser||now-lastPoly<120)return;lastPoly=now;
   polyAnalyser.getFloatFrequencyData(polyDb);
   const shift=12*Math.log2(tunerReference/440),res=detectNotes(polyDb,audio.sampleRate,polyAnalyser.fftSize,{maxNotes:3});
   const present=new Set(res.map(r=>Math.round(r.midi-shift)));
+  {const top=res.slice().sort((a,b)=>b.score-a.score)[0];if(top){const m=Math.round(top.midi-shift),cents=(top.midi-shift-m)*100;ringCents=ringMain===m?ringCents*.6+cents*.4:cents;ringMain=m;}else ringMain=null;ringRender();}
   for(const m of present)polyCounts.set(m,(polyCounts.get(m)||0)*.55+1);
   for(const [m,c] of [...polyCounts]){if(!present.has(m)){const v=c*.55;if(v<.3)polyCounts.delete(m);else polyCounts.set(m,v);}}
   const next=new Set([...polyCounts].filter(([m,c])=>c>=1.45||(polyShown.has(m)&&c>=.5)).map(([m])=>m));   // hysteresis: slow to appear, slow to vanish
   if([...next].sort().join()!==[...polyShown].sort().join()){polyShown=next;polyRender();}
 }
-function polyReset(){polyCounts.clear();polyShown=new Set();polyRender();}
-function syncPolyUi(){$('#poly-quick').checked=polyOn;polyRender();}
+
+/* 12-note ring (like a hardware vocal trainer): lit segments = notes sounding, ♭/♯ arrows = how the main note sits */
+const RING_NS='http://www.w3.org/2000/svg';let ringMain=null,ringCents=0;
+function ringBuild(){
+  const svg=$('#poly-ring');svg.replaceChildren();
+  const pt=(r,a)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)];
+  for(let pc=0;pc<12;pc++){
+    const a0=(pc*30-15+2)*Math.PI/180,a1=(pc*30+15-2)*Math.PI/180,ri=50,ro=96;
+    const p=document.createElementNS(RING_NS,'path');
+    const [x0,y0]=pt(ro,a0),[x1,y1]=pt(ro,a1),[x2,y2]=pt(ri,a1),[x3,y3]=pt(ri,a0);
+    p.setAttribute('d',`M${x0} ${y0}A${ro} ${ro} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 0 0 ${x3} ${y3}Z`);p.setAttribute('class','ring-seg');p.dataset.pc=pc;svg.append(p);
+    const t=document.createElementNS(RING_NS,'text');const [tx,ty]=pt(74,pc*30*Math.PI/180);t.setAttribute('x',tx);t.setAttribute('y',ty);t.setAttribute('class','ring-label');t.dataset.pc=pc;t.textContent=noteName(concertMidi(60+pc)).replace(/-?\d+$/,'');svg.append(t);
+  }
+  const mk=(cls,d)=>{const e=document.createElementNS(RING_NS,'path');e.setAttribute('class',cls);e.setAttribute('d',d);svg.append(e);return e;};
+  mk('ring-arrow flat','M-14 -12L-38 0L-14 12Z');mk('ring-arrow sharp','M14 -12L38 0L14 12Z');
+  const f=document.createElementNS(RING_NS,'text');f.setAttribute('x','-26');f.setAttribute('y','28');f.setAttribute('class','ring-sub');f.textContent='♭';svg.append(f);
+  const sh=document.createElementNS(RING_NS,'text');sh.setAttribute('x','26');sh.setAttribute('y','28');sh.setAttribute('class','ring-sub');sh.textContent='♯';svg.append(sh);
+  const dot=document.createElementNS(RING_NS,'circle');dot.setAttribute('r','7');dot.setAttribute('class','ring-dot');svg.append(dot);
+}
+function ringRender(){
+  const svg=$('#poly-ring');if(!svg.firstChild)return;
+  const lit=new Map();let first=true;
+  for(const m of [...polyShown].sort((a,b)=>a-b)){const pc=((writtenMidi(m)%12)+12)%12;lit.set(pc,m===ringMain?'main':'other');}
+  for(const e of svg.querySelectorAll('.ring-seg'))e.dataset.lit=lit.get(Number(e.dataset.pc))||'';
+  for(const e of svg.querySelectorAll('.ring-label'))e.dataset.lit=lit.get(Number(e.dataset.pc))||'';
+  const has=ringMain!==null&&polyShown.has(ringMain),c=has?ringCents:0;
+  svg.querySelector('.ring-arrow.flat').dataset.on=has&&c<-10?'1':'';svg.querySelector('.ring-arrow.sharp').dataset.on=has&&c>10?'1':'';
+  svg.querySelector('.ring-dot').dataset.on=has&&Math.abs(c)<=10?'1':'';
+}
+function polyReset(){polyCounts.clear();polyShown=new Set();ringMain=null;polyRender();}
+function syncPolyUi(){$('#poly-quick').checked=polyOn;document.body.dataset.poly=polyOn?'on':'off';if(polyOn&&!$('#poly-ring').firstChild)ringBuild();polyRender();}
 $('#poly-quick').onchange=()=>{polyOn=$('#poly-quick').checked;put('vtm-poly',String(polyOn));polyReset();syncPolyUi();requestAnimationFrame(()=>{resizePitchPlot();draw();});};
 syncPolyUi();
 
@@ -662,7 +692,8 @@ function tick(now){
     displayMidi=smoothPitch(displayMidi,raw,rc.weight);
     const tunedMidi=Number.isFinite(displayMidi)?displayMidi-temperOffset(displayMidi)/100:displayMidi;
     tuning=updateTuning(tuning,tunedMidi,now);
-    history.push({time:now/1000,midi:tunedMidi,inTune:tuning.locked});history=history.filter(p=>p.time>now/1000-32);
+    if(polyOn)history=[];   // the single-note trace is meaningless for chords; the lit keys show the notes instead
+    else{history.push({time:now/1000,midi:tunedMidi,inTune:tuning.locked});history=history.filter(p=>p.time>now/1000-32);}
     updateReadout(hz,now);keyAssistTick(now);if(rangeTracker.measuring&&rangeTracker.update(hz?displayMidi:null,now))renderRange();
   }
   draw();frame=requestAnimationFrame(tick);
@@ -700,7 +731,7 @@ sessionRecorder=createSessionRecorder({startMic,getAudio:()=>recordMix.stream,re
 /* ---------- start ---------- */
 new ResizeObserver(()=>draw()).observe($('#pitch'));
 window.addEventListener('resize',resizePitchPlot);
-document.addEventListener('vtm-language-change',()=>{syncPitchHold();syncInstrument();document.title=getLanguage()==='en'?'Voice Tuner':'Voice Tuner';draw();});
+document.addEventListener('vtm-language-change',()=>{if($('#poly-ring').firstChild)ringBuild();syncPitchHold();syncInstrument();document.title=getLanguage()==='en'?'Voice Tuner':'Voice Tuner';draw();});
 syncPitchHold();syncInstrument();applyPlotAppearance();
 initLanguage();
 setLocalizedText($('#offset'),`基準 A4 = ${tunerReference} Hz（実音）`);
