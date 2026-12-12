@@ -308,7 +308,7 @@ body[data-reading-align=center] .note-meta span{overflow:visible;text-overflow:c
 .pitch-key.poly-hit{box-shadow:inset -8px 0 0 var(--match);font-weight:800}
 
 /* ring view for chord mode replaces the bar meter */
-body[data-poly=on] #meter-wrap{display:none}
+body[data-poly=on][data-poly-style=ring] #meter-wrap{display:none}
 .poly-ring{grid-column:1/-1;width:min(100%,150px);height:150px;justify-self:center;display:block}
 .ring-seg{fill:var(--sunk);stroke:var(--line);stroke-width:1}
 .ring-seg[data-lit=main]{fill:#e5483c;stroke:#e5483c}
@@ -321,5 +321,13 @@ body[data-poly=on] #meter-wrap{display:none}
 .ring-dot{fill:var(--sunk);stroke:var(--line2);stroke-width:1}
 .ring-dot[data-on="1"]{fill:var(--hit);stroke:var(--hit)}
 .poly-row{grid-template-columns:1fr auto}
-body[data-poly=on] .reading,body[data-poly=on] #verdict{display:none}
+body[data-poly=on][data-poly-style=ring] .reading,body[data-poly=on][data-poly-style=ring] #verdict{display:none}
 body[data-poly=on] .poly-ring{margin-top:4px}
+
+/* compact: small ring beside the chips, bar meter + graph stay on */
+body[data-poly-style=chips] .poly-ring{display:none}
+body[data-poly-style=compact] .poly-ring{grid-column:auto;grid-row:1 / span 2;width:88px;height:88px;margin:0}
+body[data-poly-style=compact] .poly-row{grid-template-columns:auto 1fr;column-gap:12px}
+body[data-poly-style=compact] .poly-chord{grid-column:2}
+body[data-poly-style=compact] .ring-label{font-size:19px}
+body[data-poly-style=ring] .poly-ring{grid-column:1/-1}

@@ -618,6 +618,7 @@ function ringRender(){
 }
 function polyReset(){polyCounts.clear();polyShown=new Set();ringMain=null;polyRender();}
 function syncPolyUi(){$('#poly-quick').checked=polyOn;document.body.dataset.poly=polyOn?'on':'off';if(polyOn&&!$('#poly-ring').firstChild)ringBuild();polyRender();}
+{const sel=$('#poly-style');const ok=['compact','chips','ring'];let v=get('vtm-poly-style');if(!ok.includes(v))v='compact';sel.value=v;const apply=()=>{document.body.dataset.polyStyle=sel.value;requestAnimationFrame(()=>{resizePitchPlot();draw();});};document.body.dataset.polyStyle=v;sel.onchange=()=>{put('vtm-poly-style',sel.value);apply();};}
 $('#poly-quick').onchange=()=>{polyOn=$('#poly-quick').checked;put('vtm-poly',String(polyOn));polyReset();syncPolyUi();requestAnimationFrame(()=>{resizePitchPlot();draw();});};
 syncPolyUi();
 
@@ -692,7 +693,7 @@ function tick(now){
     displayMidi=smoothPitch(displayMidi,raw,rc.weight);
     const tunedMidi=Number.isFinite(displayMidi)?displayMidi-temperOffset(displayMidi)/100:displayMidi;
     tuning=updateTuning(tuning,tunedMidi,now);
-    if(polyOn)history=[];   // the single-note trace is meaningless for chords; the lit keys show the notes instead
+    if(polyOn&&document.body.dataset.polyStyle==='ring')history=[];   // the single-note trace is meaningless for chords; the lit keys show the notes instead
     else{history.push({time:now/1000,midi:tunedMidi,inTune:tuning.locked});history=history.filter(p=>p.time>now/1000-32);}
     updateReadout(hz,now);keyAssistTick(now);if(rangeTracker.measuring&&rangeTracker.update(hz?displayMidi:null,now))renderRange();
   }

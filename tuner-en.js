@@ -364,5 +364,9 @@ export const english = {
 "最大": "Largest",
 "起動したら自動でマイクをオンにする": "Turn the microphone on automatically at startup",
 "画面を一度タップすると、マイクが動き始めます。": "Tap the screen once to start the microphone.",
-"最新の録画1件のみ保持します。次の録画で置き換わるため、残したい動画は端末に保存してください。": "Only the latest recording is kept. The next recording replaces it, so save any video you want to keep."
+"最新の録画1件のみ保持します。次の録画で置き換わるため、残したい動画は端末に保存してください。": "Only the latest recording is kept. The next recording replaces it, so save any video you want to keep.",
+"和音モードの表示": "Chord mode display",
+"小さなリング＋バー・グラフ（標準）": "Small ring + bar & graph (default)",
+"音名チップのみ＋バー・グラフ": "Note chips only + bar & graph",
+"大きなリングのみ（バー・グラフなし）": "Large ring only (no bar or graph)"
 };
