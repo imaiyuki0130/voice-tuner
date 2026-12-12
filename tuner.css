@@ -403,5 +403,12 @@ body[data-help=off] dialog#guide .hint,dialog#guide .hint{display:block!importan
 .guide-actions button:disabled{opacity:.5}
 .guide-status{margin:0}
 /* 4ページ目: 上に寄せて、グラフの変化が見えるようにする */
-dialog.guide[data-dock=top]{margin:6px auto auto;max-height:min(58dvh,520px)}
+dialog.guide[data-dock=top]{margin:6px auto auto;max-height:min(66dvh,560px)}
 dialog.guide[data-dock=top]::backdrop{background:transparent}
+
+/* 4ページ目（上に寄せる表示）: 余白と補足文を減らして、中身をできるだけ見せる */
+dialog.guide[data-dock=top] .guide-top{padding:8px 16px}
+dialog.guide[data-dock=top] .guide-nav{padding:8px 16px}
+dialog.guide[data-dock=top] .guide-body{padding:10px 16px;gap:8px}
+body[data-help=off] dialog#guide[data-dock=top] .guide-actions .hint,body[data-help=off] dialog#guide[data-dock=top] .guide-foot,dialog#guide[data-dock=top] .guide-actions .hint,dialog#guide[data-dock=top] .guide-foot{display:none!important}
+dialog.guide[data-dock=top] .guide-page h3{margin:0}
