@@ -50,7 +50,7 @@
 
   <section class="controls">
     <button class="primary" id="microphone" type="button">マイクを開始</button>
-    <div class="level-row"><label for="mic-level">マイクの入力レベル</label><meter id="mic-level" max="100" min="0" value="0"></meter></div>
+    <div class="level-row"><label for="mic-level">マイクの入力レベル</label><meter id="mic-level" max="100" min="0" value="0"></meter><div class="gain-ctl" role="group" aria-label="入力の増幅"><button id="gain-down" type="button" aria-label="入力を下げる">−</button><output id="gain-val">増幅 なし</output><button id="gain-up" type="button" aria-label="入力を上げる">＋</button></div></div>
     <p class="hint" id="mic-level-status">マイク停止中</p>
     <p class="hint" id="wake-note" hidden></p>
   </section>

@@ -33,6 +33,7 @@ const message=(t,error=false)=>{setLocalizedText($('#message'),t);$('#message').
 const root=document.documentElement;
 
 /* ---------- state ---------- */
+let inGain=null,gainIdx=0;const GAIN_DB=[0,6,12,18,24];
 let audio,stream,source,analyser,frame=0,buffer,micPending=false,history=[],lastAnalysis=0,displayMidi=null,wake=null;
 let recordMix=null,playbackBus=null,sessionRecorder=null;
 let tuning=updateTuning(null,null,0),viewCenter=63.5,lastViewTime=performance.now(),lastHeard=0;
@@ -50,6 +51,8 @@ let noiseFloor=0,noiseSamples=null,noiseTimer=null;
 const ads=false;   // the old ad-position demo was removed before release
 const skin=()=>root.dataset.skin==='atelier'?'atelier':'studio';
 
+{const g=parseInt(get('vtm-input-gain','0'),10);if(g>=0&&g<GAIN_DB.length)gainIdx=g;}
+const applyGain=()=>{const db=GAIN_DB[gainIdx];setLocalizedText($('#gain-val'),db?`増幅 ＋${db}dB`:'増幅 なし');$('#gain-down').disabled=gainIdx===0;$('#gain-up').disabled=gainIdx===GAIN_DB.length-1;if(inGain&&audio)inGain.gain.setTargetAtTime(10**(db/20),audio.currentTime,.03);};
 /* ---------- restore saved values into the form controls ---------- */
 {const set=(id,key,ok)=>{const v=get(key);if(v!==null&&ok(v))$(id).value=v;};
  set('#pitch-response','vtm-pitch-response',v=>['fast','normal','stable'].includes(v));
@@ -334,6 +337,9 @@ for(const id of ['mic-sensitivity','playback-volume']){
 }
 for(const b of document.querySelectorAll('[data-sensitivity]'))b.onclick=()=>{$('#mic-sensitivity').value=b.dataset.sensitivity;$('#mic-sensitivity').dispatchEvent(new Event('input',{bubbles:true}));};
 syncSensitivityPreset();
+$('#gain-down').onclick=()=>{gainIdx=Math.max(0,gainIdx-1);put('vtm-input-gain',gainIdx);applyGain();};
+$('#gain-up').onclick=()=>{gainIdx=Math.min(GAIN_DB.length-1,gainIdx+1);put('vtm-input-gain',gainIdx);applyGain();};
+applyGain();
 $('#pitch-response').onchange=()=>{put('vtm-pitch-response',$('#pitch-response').value);if(analyser){analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate,detectRange().minHz).fftSize;buffer=new Float32Array(analyser.fftSize);}lastAnalysis=0;displayMidi=null;};
 $('#echo-cancellation').onchange=()=>{put('vtm-echo-cancellation',String($('#echo-cancellation').checked));setLocalizedText($('#echo-status'),'次にマイクを開始すると設定を反映します。');};
 $('#test-volume').onclick=async()=>{try{await ensureAudio();const osc=audio.createOscillator(),g=audio.createGain();osc.frequency.value=440*2**((60-69)/12);g.gain.setValueAtTime(0,audio.currentTime);g.gain.linearRampToValueAtTime(.13,audio.currentTime+.02);g.gain.linearRampToValueAtTime(0,audio.currentTime+.8);osc.connect(g);g.connect(playbackBus);osc.start();osc.stop(audio.currentTime+.85);}catch{message('音を再生できませんでした。もう一度お試しください。');}};
@@ -680,8 +686,8 @@ async function startMic(automatic=false){
     catch(e){if(e.name!=='AudioGestureRequired')throw e;armAudioResume();message('画面を一度タップすると、マイクが動き始めます。',true);}
     source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();
     analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate,detectRange().minHz).fftSize;analyser.smoothingTimeConstant=0;
-    source.connect(analyser);source.connect(recordMix);
-    polyAnalyser=audio.createAnalyser();polyAnalyser.fftSize=16384;polyAnalyser.smoothingTimeConstant=0;polyDb=new Float32Array(polyAnalyser.frequencyBinCount);source.connect(polyAnalyser);polyReset();buffer=new Float32Array(analyser.fftSize);
+    inGain=audio.createGain();source.connect(inGain);inGain.connect(analyser);source.connect(recordMix);
+    polyAnalyser=audio.createAnalyser();polyAnalyser.fftSize=16384;polyAnalyser.smoothingTimeConstant=0;polyDb=new Float32Array(polyAnalyser.frequencyBinCount);inGain.connect(polyAnalyser);applyGain();polyReset();buffer=new Float32Array(analyser.fftSize);
     const track=stream.getAudioTracks()[0];
     track.onmute=()=>message('マイクの音声が一時的に止まりました。通話や他のアプリが使っていないか確認してください。',true);
     track.onended=()=>{stopMic();message('マイク入力が切断されました。接続を確認して入力を選び直してください。',true);void refreshInputs();};
@@ -703,7 +709,7 @@ async function startMic(automatic=false){
 function stopMic(){
   if(rangeTracker.measuring)finishRange();
   cancelNoise();$('#mic-level').value=0;setLocalizedText($('#mic-level-status'),'マイク停止中');sessionRecorder?.stop();
-  cancelAnimationFrame(frame);source?.disconnect();analyser?.disconnect();
+  cancelAnimationFrame(frame);source?.disconnect();inGain?.disconnect();inGain=null;analyser?.disconnect();
   if(stream)for(const t of stream.getTracks()){t.onended=null;t.stop();}
   try{polyAnalyser?.disconnect();}catch{}polyAnalyser=null;polyReset();
   stream=source=analyser=null;try{wake?.release();}catch{}wake=null;$('#wake-note').hidden=true;setAudioSession();
