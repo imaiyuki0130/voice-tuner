@@ -272,3 +272,6 @@ dialog#app-settings::backdrop{background:transparent}
  dialog#app-settings[open]{top:0;bottom:0;right:0;left:auto;width:min(440px,44vw);max-width:none;max-height:none;height:100dvh;border-radius:0;border-width:0 0 0 1px;box-shadow:-10px 0 30px #0006;animation:none}
  body.settings-open{padding-right:min(440px,44vw)}
 }
+
+.key-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.key-row select{flex:1 1 140px;min-width:0;min-height:44px}.key-row button{white-space:nowrap}
+.key-row{display:grid;gap:4px}.key-pick{display:flex;gap:8px}.key-pick select{flex:1 1 auto;min-width:0}.key-pick button{flex:none;padding:0 16px;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--sunk);color:var(--ink);font-weight:700}

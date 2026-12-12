@@ -7,7 +7,7 @@ import {microphoneConstraints,echoStatus} from './mic-processing.js';
 import {resumeMicrophoneAudio} from './mic-start.js';
 import {appStorage} from './user-storage.js';
 import {translate,getLanguage,setLocalizedText,setLocalizedAttribute,localizedOption,localizeTree,initLanguage} from './i18n.js';
-import {createHeldKeyboard,instruments} from './keyboard-audio.js';
+import {createHeldKeyboard,instruments,startKeyboardVoice} from './keyboard-audio.js';
 import {setupScrollKeyboard} from './scroll-keyboard.js';
 import {keyAppearance} from './key-colors.js';
 import {writtenMidi,concertMidi,isTrumpet,getInstrument,setInstrument,noteName as displayNoteName} from './instrument-display.js';
@@ -72,7 +72,7 @@ function activeKey(){if(!keyEnabled())return null;return parseKey($('#key-select
 function refreshKeyScale(){const k=activeKey();keyScale=k?scaleOf(k):null;keyTonic=k?k.tonic:null;}
 const keyPc=m=>((Math.round(m)%12)+12)%12;
 function updateKeyBadge(){
-  {const mk=keyEnabled()?(parseKey($('#key-select').value)||keyState.key):null;$('#drone-from-key').hidden=!mk;}
+  {const mk=keyEnabled()?(parseKey($('#key-select').value)||keyState.key):null;$('#drone-from-key').hidden=!mk;$('#scale-play').hidden=!mk;}
   const badge=$('#key-badge');badge.hidden=!keyEnabled();if(!keyEnabled()){keyBadgeText='';return;}
   const manual=parseKey($('#key-select').value),k=manual||keyState.key;
   const text=k?`${keyName(k)}（= ${keyName(relativeKey(k))}）${manual?'':'|'+keyState.confidence}${manual?'|M':''}`:'|E';
@@ -85,6 +85,7 @@ function updateKeyBadge(){
 function keyAssistTick(now){
   if(!keyEnabled()){if(keyScale){refreshKeyScale();updateKeyBadge();}return;}
   const dt=Math.min(.25,Math.max(0,(now-keyLastAdd)/1000));keyLastAdd=now;
+  if(scalePlay)return;   // do not learn the key from our own scale playback
   keyFinder.add(tuning.note!==null&&displayMidi!==null?keyPc(tuning.note):null,dt);
   keyState=keyFinder.update($('#key-react').value);refreshKeyScale();updateKeyBadge();
 }
@@ -95,6 +96,25 @@ for(const id of ['key-assist','key-select','key-react','key-lines','key-outside'
   if(id==='key-assist'&&$('#key-assist').checked){keyFinder.reset();keyState={key:null,confidence:0,estimating:true};}
   $('#key-assist-quick').checked=$('#key-assist').checked;keyBadgeText='';refreshKeyScale();updateKeyBadge();draw();});
 $('#key-lock').onclick=()=>{const sel=$('#key-select');if(parseKey(sel.value))sel.value='auto';else if(keyState.key)sel.value=keyId(keyState.key);sel.dispatchEvent(new Event('change'));};
+
+$('#key-quick-select').innerHTML=$('#key-select').innerHTML;$('#key-quick-select').value=$('#key-select').value;
+$('#key-select').addEventListener('change',()=>{$('#key-quick-select').value=$('#key-select').value;});
+$('#key-quick-select').addEventListener('change',()=>{const v=$('#key-quick-select').value;$('#key-select').value=v;if(v!=='auto')$('#key-assist').checked=true;$('#key-assist').dispatchEvent(new Event('change'));});
+// play the scale of the chosen / estimated key (up, then down) as a reference
+let scalePlay=null;
+async function toggleScale(){
+  if(scalePlay){scalePlay.cancel();return;}
+  const k=activeKey();if(!k)return;
+  try{await ensureAudio();}catch{message('音を開始できませんでした。もう一度お試しください。');return;}
+  const steps=k.mode==='maj'?[0,2,4,5,7,9,11,12]:[0,2,3,5,7,8,10,12];
+  const root=57+(((k.tonic-57)%12)+12)%12,seq=[...steps,...steps.slice(0,-1).reverse()].map(n=>root+n),shift=12*Math.log2(tunerReference/440);
+  let voice=null,timer=0,i=0;const btn=$('#scale-play');setLocalizedText(btn,'■ 止める');
+  const done=()=>{voice?.stop();clearTimeout(timer);scalePlay=null;setLocalizedText(btn,'▶ 音階');};
+  scalePlay={cancel:done};
+  const next=()=>{voice?.stop();if(i>=seq.length){done();return;}voice=startKeyboardVoice(audio,playbackBus,seq[i]+shift,keyboardInstrument,{});i++;timer=setTimeout(next,i===seq.length?1000:520);};
+  next();
+}
+$('#scale-play').onclick=()=>void toggleScale();
 refreshKeyScale();updateKeyBadge();
 
 /* ---------- colours of the graph ---------- */
@@ -214,9 +234,14 @@ $('#hit-band').onchange=()=>{put('vtm-hit-band',String($('#hit-band').checked));
 {const apply=()=>{document.documentElement.style.setProperty('--note-scale',$('#note-size').value);document.documentElement.style.setProperty('--meter-scale',$('#meter-size').value);requestAnimationFrame(()=>{drawMeter();resizePitchPlot();});};
   for(const [id,key] of [['note-size','vtm-note-size'],['meter-size','vtm-meter-size']]){const v=get(key);if(v&&[...$('#'+id).options].some(o=>o.value===v))$('#'+id).value=v;$('#'+id).onchange=()=>{put(key,$('#'+id).value);apply();};}
   apply();}
-let meterStyle='note';
+let meterStyle='note',streamSpan=7,meterRange=50;
 {const v=get('vtm-meter-style');if(v==='stream')meterStyle='stream';$('#meter-style').value=meterStyle;
   $('#meter-style').onchange=()=>{meterStyle=$('#meter-style').value;put('vtm-meter-style',meterStyle);drawMeter();};}
+{const sync=()=>{$('#meter-range-row').hidden=meterStyle==='stream';$('#meter-notes-row').hidden=meterStyle!=='stream';};
+  for(const [id,key,set] of [['meter-range','vtm-meter-range',v=>{meterRange=v;}],['meter-notes','vtm-meter-notes',v=>{streamSpan=v;}]]){
+    const v=get(key);if(v&&[...$('#'+id).options].some(o=>o.value===v))$('#'+id).value=v;set(Number($('#'+id).value));
+    $('#'+id).onchange=()=>{put(key,$('#'+id).value);set(Number($('#'+id).value));drawMeter();};}
+  sync();$('#meter-style').addEventListener('change',sync);}
 $('#auto-mic').onchange=()=>put('vtm-auto-mic',String($('#auto-mic').checked));
 $('#line-width').onchange=()=>{put('vtm-line-width',$('#line-width').value);draw();};
 $('#height-reset').onclick=()=>setPitchHeight(100);
@@ -314,7 +339,7 @@ const setText=(el,t)=>{if(el.textContent!==t)el.textContent=t;};
 /* ---------- continuous (stream) meter: note names run along one strip, like a hardware tuner ---------- */
 let streamPos=null;
 function drawStream(ctx,w,h,s,e,mid,mono){
-  const ty=34,th=26,span=7,per=(e-s)/span;           // 7 semitones visible
+  const ty=34,th=26,span=streamSpan,per=(e-s)/span;
   const has=tuning.note!==null,target=has?tuning.note+tuning.cents/100:null;
   if(has){streamPos=(streamPos===null||Math.abs(target-streamPos)>2.5)?target:streamPos+(target-streamPos)*.4;}
   const pos=streamPos??60,col=!has?colors.mute:tuning.locked?colors.hit:tuning.cents<0?colors.flat:colors.sharp;
@@ -355,7 +380,7 @@ function drawMeter(){
   if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);}
   const ctx=canvas.getContext('2d');ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
   const k=h/112;ctx.scale(k,k);w=w/k;h=112;
-  const pad=12,s=pad,e=w-pad,mid=(s+e)/2,X=c=>s+(Math.max(-50,Math.min(50,c))+50)/100*(e-s);
+  const pad=12,s=pad,e=w-pad,mid=(s+e)/2,R=meterRange,X=c=>s+(Math.max(-R,Math.min(R,c))+R)/(2*R)*(e-s);
   const ty=34,th=26,mono='"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif';
   if(meterStyle==='stream'){drawStream(ctx,w,h,s,e,mid,mono);return;}
   // direction words: where "low" and "high" are
@@ -375,9 +400,9 @@ function drawMeter(){
   ctx.strokeStyle=colors.line;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(s,ty,e-s,th,th/2);ctx.stroke();
   // ticks and numbers under the track
   ctx.lineCap='round';ctx.font=`600 13px ${mono}`;ctx.textAlign='center';
-  for(let ct=-50;ct<=50;ct+=10){const x=X(ct),major=ct%25===0||ct===0||Math.abs(ct)===50;ctx.strokeStyle=ct===0?colors.hit:colors.mute;ctx.lineWidth=major?2.5:1.5;ctx.beginPath();ctx.moveTo(x,ty+th+4);ctx.lineTo(x,ty+th+(major?13:9));ctx.stroke();}
+  for(let q=-5;q<=5;q++){const ct=q*R/5,x=X(ct),major=q%5===0||q===0;ctx.strokeStyle=ct===0?colors.hit:colors.mute;ctx.lineWidth=major?2.5:1.5;ctx.beginPath();ctx.moveTo(x,ty+th+4);ctx.lineTo(x,ty+th+(major?13:9));ctx.stroke();}
   ctx.fillStyle=colors.mute;
-  for(const ct of [-50,-25,0,25,50]){ctx.textAlign=ct===-50?'left':ct===50?'right':'center';ctx.fillText(ct>0?`+${ct}`:ct<0?`−${-ct}`:'0',X(ct),h-6);}
+  for(const ct of [-R,-R/2,0,R/2,R]){ctx.textAlign=ct===-R?'left':ct===R?'right':'center';ctx.fillText(ct>0?`+${ct}`:ct<0?`−${-ct}`:'0',X(ct),h-6);}
   // needle: a tall bar with a pointer, always above the track
   if(tuning.note!==null){const x=X(tuning.cents),col=tuning.locked?colors.hit:tuning.cents<0?colors.flat:colors.sharp;
     ctx.shadowColor=col;ctx.shadowBlur=12;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x-4,ty-6,8,th+12,4);ctx.fill();ctx.shadowBlur=0;
