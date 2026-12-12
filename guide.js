@@ -53,6 +53,8 @@ export function setupGuide({openSettings}){
   const sync=()=>{btn.hidden=getLanguage()!=='ja';};
   sync();document.addEventListener('vtm-language-change',sync);
   // first launch: open once, a moment after the app is up
-  if(getLanguage()==='ja'&&get(SEEN)!=='1')setTimeout(()=>{if(!document.querySelector('#app-settings').open)open(0);},900);
+  const first=()=>{if(getLanguage()==='ja'&&get(SEEN)!=='1'&&!dlg.open&&!document.body.classList.contains('mic-gated')&&!document.querySelector('#app-settings').open)open(0);};
+  if(getLanguage()==='ja'&&get(SEEN)!=='1')setTimeout(first,900);
+  document.addEventListener('vtm-mic-gate-closed',()=>setTimeout(first,500));   // マイク許可の案内が終わったあとに、初回ガイドを出す
   return {open};
 }

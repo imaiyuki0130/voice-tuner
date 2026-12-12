@@ -23,6 +23,7 @@ import {clampZoom,zoomedSpan,bindPlotZoom} from './plot-zoom.js';
 import {createSessionRecorder} from './session-recorder.js';
 import {drawTunerMeter} from './tuner-meter.js';
 import {setupGuide} from './guide.js';
+import {setupMicGate} from './mic-gate.js';
 
 const $=s=>document.querySelector(s);
 const get=(k,d=null)=>{try{const v=appStorage.getItem(k);return v===null?d:v;}catch{return d;}};
@@ -656,9 +657,10 @@ function armAudioResume(){
   const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);audio?.resume().then(()=>{if(stream)message('マイクを使用中です。声は端末内で解析しています。');}).catch(()=>{});};
   addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
 }
+const micGate=setupMicGate({retry:(auto=false)=>startMic(auto)});
 async function startMic(automatic=false){
   if(stream||micPending)return !!stream;
-  if(!navigator.mediaDevices?.getUserMedia){message('マイクに対応したブラウザーで、HTTPSのURLから開いてください。',true);return false;}
+  if(!navigator.mediaDevices?.getUserMedia){message('マイクに対応したブラウザーで、HTTPSのURLから開いてください。',true);void micGate.fail({name:'Unsupported'},{automatic});return false;}
   micPending=true;micStarting=true;$('#microphone').disabled=true;lockInputSelection();
   try{
     setAudioSession();
@@ -687,9 +689,10 @@ async function startMic(automatic=false){
     message(selected&&activeId&&activeId!==selected?'ブラウザーが別の入力を使用しています。「使用中の入力」を確認してください。':'マイクを使用中です。声は端末内で解析しています。');
     try{wake=await navigator.wakeLock?.request('screen');}catch{}
     setAudioSession();$('#wake-note').hidden=false;setLocalizedText($('#wake-note'),wake?'歌っている間は、画面が暗くなりません。':'この端末では、画面を暗くしない機能が使えません。画面が消えるとマイクが止まるので、端末の自動ロックを長めにしてください。');
-    lastAnalysis=0;frame=requestAnimationFrame(tick);void refreshInputs();return true;
+    lastAnalysis=0;frame=requestAnimationFrame(tick);void refreshInputs();micGate.hide();return true;
   }catch(e){
     stopMic();
+    if(e.name!=='AudioGestureRequired')void micGate.fail(e,{automatic});
     message(e.name==='AudioGestureRequired'?'マイクを使うには「マイクを開始」をタップしてください。':e.name==='NotAllowedError'?'マイクの使用が許可されていません。ブラウザーのサイト設定で許可してから、もう一度お試しください。':['NotFoundError','OverconstrainedError'].includes(e.name)?'選択したマイクを使用できません。一覧を更新して接続を確認するか、端末の標準入力を選んでください。':e.name==='NotReadableError'?`マイクを使用できません。通話・録音・他のブラウザのタブなど、他のアプリがマイクを使っていないか確認してください。（${e.name}）`:`マイクを開始できませんでした。他のアプリの使用状況や接続を確認してください。（${e.name||'Error'}${e.firstError?'/'+e.firstError:''}：${String(e.message||'').slice(0,60)}）`,true);
     return false;
   }finally{micPending=false;micStarting=false;$('#microphone').disabled=false;lockInputSelection();}

@@ -412,3 +412,20 @@ dialog.guide[data-dock=top] .guide-nav{padding:8px 16px}
 dialog.guide[data-dock=top] .guide-body{padding:10px 16px;gap:8px}
 body[data-help=off] dialog#guide[data-dock=top] .guide-actions .hint,body[data-help=off] dialog#guide[data-dock=top] .guide-foot,dialog#guide[data-dock=top] .guide-actions .hint,dialog#guide[data-dock=top] .guide-foot{display:none!important}
 dialog.guide[data-dock=top] .guide-page h3{margin:0}
+
+/* マイク許可の案内（許可するまで、ほかの操作を止める） */
+dialog.mic-gate{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:22px 20px;text-align:center;margin:auto}
+dialog.mic-gate::backdrop{background:#04080cf0}
+.mic-gate-icon{color:var(--fill);display:grid;place-items:center;margin-bottom:6px}
+.mic-gate h2{margin:6px 0 10px;font-size:20px;line-height:1.4}
+.mic-gate-body{margin:0 0 16px;font-size:15px;line-height:1.8;text-align:left}
+.mic-gate-inapp{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--sunk);text-align:left}
+.mic-gate-inapp p{margin:0;font-size:14px;line-height:1.7}
+.mic-gate-btn{width:100%;min-height:54px;border-radius:var(--r-s);border:1px solid var(--fill);background:var(--fill);color:var(--on-fill);font-weight:800;font-size:17px}
+.mic-gate-btn:disabled{opacity:.6}
+.mic-gate-how{margin-top:16px;text-align:left}
+.mic-gate-how summary{font-weight:700;margin-bottom:8px}
+.mic-gate-how ol{margin:0;padding-left:1.4em;display:grid;gap:8px;font-size:14.5px;line-height:1.7}
+.mic-gate-copy{margin-top:14px;width:100%;min-height:46px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--sunk)}
+.mic-gate-copy[hidden]{display:none}
+.mic-gate-copied{margin:8px 0 0;font-size:13px;color:var(--mute);word-break:break-all}
