@@ -260,3 +260,15 @@ button:not(.key):not(.pitch-key){min-height:44px}
  .note-meta{padding-bottom:4px}
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:760px){.stage{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+
+/* settings stay open beside / under the live tuner (non-modal) so changes can be seen at once */
+dialog#app-settings[open]{position:fixed;z-index:30;margin:0;box-shadow:0 -10px 30px #0008;border-color:var(--line2)}
+dialog#app-settings::backdrop{background:transparent}
+@media (max-width:899px) and (orientation:portrait),(max-width:899px) and (min-height:521px){
+ dialog#app-settings[open]{left:0;right:0;top:auto;bottom:0;width:100%;max-width:none;max-height:52dvh}
+ body.settings-open{padding-bottom:52dvh}
+}
+@media (min-width:900px),(orientation:landscape) and (max-height:520px){
+ dialog#app-settings[open]{top:0;bottom:0;right:0;left:auto;width:min(440px,44vw);max-width:none;max-height:none;height:100dvh;border-radius:0;border-width:0 0 0 1px;box-shadow:-10px 0 30px #0006;animation:none}
+ body.settings-open{padding-right:min(440px,44vw)}
+}

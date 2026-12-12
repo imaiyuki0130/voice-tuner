@@ -603,11 +603,11 @@ sessionRecorder=createSessionRecorder({startMic,getAudio:()=>recordMix.stream,re
 /* ---------- settings dialog ---------- */
 {
   const dialog=$('#app-settings');
-  const open=(page='sound')=>{heldKeyboard.stopAll();for(const b of dialog.querySelectorAll('[data-settings]'))b.setAttribute('aria-pressed',String(b.dataset.settings===page));for(const p of dialog.querySelectorAll('.settings-page'))p.hidden=p.id!=='settings-'+page;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;};
-  $('#open-settings').onclick=()=>open('sound');
+  const open=(page='sound')=>{heldKeyboard.stopAll();for(const b of dialog.querySelectorAll('[data-settings]'))b.setAttribute('aria-pressed',String(b.dataset.settings===page));for(const p of dialog.querySelectorAll('.settings-page'))p.hidden=p.id!=='settings-'+page;if(!dialog.open)dialog.show();document.body.classList.add('settings-open');dialog.scrollTop=0;setTimeout(()=>{resizePitchPlot();draw();},60);};
+  $('#open-settings').onclick=()=>{if(dialog.open)dialog.close();else open('sound');};
   for(const b of dialog.querySelectorAll('[data-settings]'))b.onclick=()=>open(b.dataset.settings);
   $('#settings-close').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>heldKeyboard.stopAll());
+  dialog.addEventListener('close',()=>{heldKeyboard.stopAll();document.body.classList.remove('settings-open');setTimeout(()=>{resizePitchPlot();draw();},60);});
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 }
 
