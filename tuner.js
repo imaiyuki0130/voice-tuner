@@ -46,7 +46,7 @@ try{const saved=JSON.parse(get('vtm-keyboard-colors','null'));keyboardColors=sav
 let plotZoom=clampZoom(get('vtm-plot-zoom',1));
 let pitchHold=false;
 let noiseFloor=0,noiseSamples=null,noiseTimer=null;
-let ads=get('vtm-ads-demo')==='true';
+const ads=false;   // the old ad-position demo was removed before release
 const skin=()=>root.dataset.skin==='atelier'?'atelier':'studio';
 
 /* ---------- restore saved values into the form controls ---------- */
@@ -63,7 +63,7 @@ const skin=()=>root.dataset.skin==='atelier'?'atelier':'studio';
  $('#show-tuner').checked=get('cantabile-show-tuner')!=='false';$('#hit-band').checked=get('vtm-hit-band')!=='false';$('#auto-mic').checked=get('vtm-auto-mic')!=='false';{const lw=get('vtm-line-width');if(['thin','normal','thick'].includes(lw))$('#line-width').value=lw;}
  $('#note-language').value=noteLanguage;$('#tuner-reference').value=tunerReference;$('#skin').value=skin();
  $('#key-colors-on').checked=keyboardColors;$('#black-key-colors').value=blackKeyStyle;$('#black-key-colors').disabled=!keyboardColors;
- $('#ads-demo').checked=ads;$('#ad-slot').hidden=!ads;
+ $('#ad-slot').hidden=true;
 }
 document.body.dataset.readingAlign=$('#reading-align').value;
 
@@ -240,10 +240,11 @@ function syncInstrument(){
   const en=getLanguage()==='en',sel=$('#playing-instrument');
   if(!sel.options.length)sel.replaceChildren(...Object.entries(instrumentModes).map(([id,m])=>localizedOption(m.label,id)));
   sel.value=getInstrument();
-  if(isTrumpet()){const c=60-(writtenMidi(60)-60),hz=440*2**((c-69)/12);
+  if(getInstrument()==='guitar'){$('#instrument-help').textContent=en?'Note names show sounding pitch (low E string = E2). The staff is written an octave higher, as in guitar and bass music.':'音名は実音で出します（6弦の開放はE2）。楽譜は、ギター・ベースの楽譜と同じく、1オクターブ上に書きます。';}
+  else if(isTrumpet()){const c=60-(writtenMidi(60)-60),hz=440*2**((c-69)/12);
     $('#instrument-help').textContent=en?`Written C4 sounds ${flatName(c)} (about ${Math.round(hz)} Hz). Note names use written pitch; detection uses concert pitch.`:`楽譜のド（C4）は実音${flatName(c)}（約${Math.round(hz)} Hz）。音名は移調表示、判定は実音です。`;}
   else $('#instrument-help').textContent=en?'Displays concert pitch.':'実際に鳴っている音の高さを表示します。';
-  const badge=$('#instrument-badge');badge.hidden=!isTrumpet();if(isTrumpet()){badge.textContent=(en?'Transposed: ':'移調表示：')+translate(instrumentShort());}
+  const badge=$('#instrument-badge');badge.hidden=!isTrumpet();if(isTrumpet()){badge.textContent=getInstrument()==='guitar'?(en?'Guitar/bass':'ギター・ベース'):(en?'Transposed: ':'移調表示：')+translate(instrumentShort());}
 }
 $('#playing-instrument').addEventListener('change',()=>{keyFinder.reset();keyState={key:null,confidence:0,estimating:true};keyMarkSig='';});
 $('#playing-instrument').onchange=()=>{
@@ -322,7 +323,6 @@ for(const k of ['normal','match']){
 $('#pitch-color-reset').onclick=()=>{$('#pitch-color').value='standard';applyPlotAppearance(true);draw();};
 $('#skin').onchange=()=>{const v=$('#skin').value==='atelier'?'atelier':'studio';root.dataset.skin=v;put('cantabile-skin',v);try{localStorage.setItem('cantabile-skin',v);}catch{}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='studio'?'#0c1118':'#e8eeea';applyPlotAppearance();draw();};
-$('#ads-demo').onchange=()=>{ads=$('#ads-demo').checked;put('vtm-ads-demo',String(ads));slotSync();};
 
 /* ---------- microphone settings ---------- */
 function syncSensitivityPreset(){const p=sensitivityPreset($('#mic-sensitivity').value);for(const b of document.querySelectorAll('[data-sensitivity]'))b.setAttribute('aria-pressed',String(Number(b.dataset.sensitivity)===p));setLocalizedText($('#sensitivity-preset-status'),p===null?'カスタム：スライダーで微調整中':'スライダーでさらに微調整できます。');}
@@ -376,7 +376,7 @@ function resetReadout(){pitchFollower.reset();if(staffOn)staffUpdate(polyOn&&pol
 function updateReadout(hz,now){
   if(hz&&tuning.note!==null){
     lastHeard=now;const c=Math.round(tuning.cents),abs=Math.abs(c),v=$('#verdict');
-    setText($('#note'),noteNameFull(tuning.note));delete $('#note').dataset.idle;if(!polyOn||!polyShown.size)staffUpdate([tuning.note]);setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':''}${c} ${translate('セント')}`);setText($('#offset'),offsetLabel());
+    setText($('#note'),noteNameFull(tuning.note));delete $('#note').dataset.idle;if(!polyOn||!polyShown.size)staffUpdate([tuning.note]);setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':c<0?'−':''}${Math.abs(c)} ${translate('セント')}`);setText($('#offset'),offsetLabel());
     if(tuning.locked||abs<=5){v.dataset.state='hit';setLocalizedText(v,'✓ ジャスト！');}
     else if(abs<=10){v.dataset.state='hit';setLocalizedText(v,'ほぼジャスト');}
     else{v.dataset.state=c>0?'sharp':'flat';setLocalizedText(v,c>0?`${abs} セント 高め ↓ 少し下げて`:`${abs} セント 低め ↑ 少し上げて`);}
@@ -472,6 +472,7 @@ function drawMeter(){
     ctx.shadowColor=col;ctx.shadowBlur=12;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x-4,ty-6,8,th+12,4);ctx.fill();ctx.shadowBlur=0;
     ctx.strokeStyle=colors.ink||'#fff';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-4,ty-6,8,th+12,4);ctx.stroke();}
 }
+let lastKbw=null;
 function draw(target=null){
   if(target?.recording!==true)target=null;
   drawMeter();
@@ -489,6 +490,7 @@ function draw(target=null){
     lastViewTime=viewTime;
   }
   const pitchSpan=Number($('#pitch-span').value),keyWidth=target?.keyWidth??Number($('#key-width').value);
+  if(!target&&lastKbw!==keyWidth){lastKbw=keyWidth;$('#plot').style.setProperty('--kbw',`${keyWidth}px`);}
   const low=viewCenter-pitchSpan/2,high=viewCenter+pitchSpan/2,left=keyWidth+8,top=16,bottom=h-38,plotW=w-left-10,y=m=>bottom-(m-low)/(high-low)*(bottom-top);
   if(!target)drawPitchKeyboard(low,high,top,bottom,keyWidth);
   const step=(bottom-top)/(high-low);

@@ -6,7 +6,7 @@ import {getLanguage} from './i18n.js';
 export const AMAZON_TAG='';          // ← Amazonアソシエイトのトラッキングid（例 'yourid-22'）を入れると、Amazonのおすすめが出ます
 // ── テスト用の仮表示 ──────────────────────────────
 // true の間は、Amazon（仮ID）と「表示で報酬が入る広告」の仮枠も出ます。本番にするときは false にしてください。
-export const TEST_ADS=true;
+export const TEST_ADS=false;
 // 画像バナーの差し替え: ads/<広告id>.png（1120×175 px）を置き換えるだけです。画像が無い広告は文字バナーで出ます。
 // 表示で報酬が入る広告（AdMob / AdSense）を入れるときは DISPLAY_ACTIVE を true にして、下の 'display-1' を差し替えます。
 const DISPLAY_ACTIVE=false;

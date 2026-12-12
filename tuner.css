@@ -429,3 +429,28 @@ dialog.mic-gate::backdrop{background:#04080cf0}
 .mic-gate-copy{margin-top:14px;width:100%;min-height:46px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--sunk)}
 .mic-gate-copy[hidden]{display:none}
 .mic-gate-copied{margin:8px 0 0;font-size:13px;color:var(--mute);word-break:break-all}
+
+.about-link{color:var(--fill);font-weight:700}
+
+/* main-screen key row: one compact line (frees height for the graph on small phones) */
+.key-row{display:flex!important;flex-wrap:nowrap;align-items:center;gap:10px}
+.key-row .key-quick{flex:none;min-height:44px;white-space:nowrap}
+.key-row .key-pick{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px}
+.key-pick-label{flex:none;font-size:13px;color:var(--mute);font-weight:700}
+
+/* phones: graph buttons start right of the keyboard, so they never hide the note names */
+@media (max-width:699px){
+ .plot-tools{left:calc(var(--kbw,64px) + 6px);right:6px;top:6px;gap:6px}
+ .plot-tools .tool-group{gap:4px}
+ .plot-tools button{min-width:40px;height:40px;padding:0 8px;font-size:14px;border-radius:10px}
+}
+
+/* phone landscape: a slim ad so the graph keeps most of the height */
+@media (orientation:landscape) and (max-height:520px){
+ .ad-slot{padding:4px 12px calc(4px + env(safe-area-inset-bottom))}
+ .promo{min-height:0;padding:3px 10px}
+ .promo[data-img=on]{padding:0;width:auto}
+ .promo-img{height:40px;width:auto}
+ .promo-text{grid-auto-flow:column;gap:10px;align-items:baseline}
+ .promo-text span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}

@@ -9,24 +9,27 @@ export const instrumentModes={
   'bari-eb':{label:'E♭管（低音）：バリトンサックス',short:'E♭管 低音',shift:21},
   'horn-f':{label:'F管：ホルン',short:'F管',shift:7},
   'clarinet-a':{label:'A管：クラリネット',short:'A管',shift:3},
-  'guitar':{label:'ギター・ベース（楽譜は実音の1オクターブ上）',short:'ギター',shift:12}
+  'guitar':{label:'ギター・ベース（音名は実音、楽譜は1オクターブ上）',short:'ギター',shift:12,nameShift:0}
 };
 let instrument='voice';
 try{const v=appStorage.getItem('vtm-instrument');if(Object.hasOwn(instrumentModes,v))instrument=v;}catch{}
 const shift=()=>instrumentModes[instrument].shift;
 export const isTrumpet=()=>shift()!==0;            // true for any transposing mode (name kept for older code)
 export const writtenMidi=midi=>midi+shift();
+// note names: guitar/bass tuners show sounding pitch (low E string = E2); only the staff is written an octave up
+const nameShift=()=>instrumentModes[instrument].nameShift??shift();
+const namedMidi=midi=>midi+nameShift();
 export const concertMidi=midi=>midi-shift();
 // how ♯ / ♭ are written: a base choice, optionally overridden by the key in use (keyFlats true/false, null = no preference)
 const acc={base:'sharp',useKey:true,keyFlats:null,dual:false};
 export const setAccidentals=o=>Object.assign(acc,o);
 export const useFlats=()=>acc.useKey&&acc.keyFlats!==null?acc.keyFlats:acc.base==='flat';
 export const accidentalDual=()=>acc.dual;
-export const noteName=(midi,language='en')=>rawNoteName(writtenMidi(midi),language,useFlats());
+export const noteName=(midi,language='en')=>rawNoteName(namedMidi(midi),language,useFlats());
 // "C♯／D♭4" when the dual display is on and the note is a black key
 export function noteNameFull(midi,language='en'){
   if(!acc.dual)return noteName(midi,language);
-  const n=writtenMidi(midi),s=rawNoteName(n,language,false),f=rawNoteName(n,language,true),re=/-?\d+$/;
+  const n=namedMidi(midi),s=rawNoteName(n,language,false),f=rawNoteName(n,language,true),re=/-?\d+$/;
   if(s.replace(re,'')===f.replace(re,''))return noteName(midi,language);
   const [a,b]=useFlats()?[f,s]:[s,f];return `${a.replace(re,'')}／${b}`;
 }

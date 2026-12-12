@@ -331,7 +331,7 @@ export const english = {
 "E♭管（低音）：バリトンサックス": "E♭ (low): baritone sax",
 "F管：ホルン": "F: horn",
 "A管：クラリネット": "A: clarinet",
-"ギター・ベース（楽譜は実音の1オクターブ上）": "Guitar / bass (written an octave above sounding)",
+"ギター・ベース（音名は実音、楽譜は1オクターブ上）": "Guitar / bass (names at sounding pitch, staff an octave up)",
 
 "説明文・ヒントを表示する（オフならシンプルな画面）": "Show explanations and hints (off for a simple screen)",
 "スマホ向け（大きめ・響く音）": "Phone-friendly (loud, bright)",
@@ -380,5 +380,22 @@ export const english = {
 "ト音記号・下に8（テノール・男声）": "Treble clef, 8 below (tenor / male voice)",
 "ヘ音記号": "Bass clef",
 "広告について": "About ads",
-"Amazonのアソシエイトとして、Now Pitch Graph Tunerは適格販売により収入を得ています。": "As an Amazon Associate, Now Pitch Graph Tuner earns from qualifying purchases."
+"Amazonのアソシエイトとして、Now Pitch Graph Tunerは適格販売により収入を得ています。": "As an Amazon Associate, Now Pitch Graph Tuner earns from qualifying purchases.",
+"1秒": "1 s",
+"3秒": "3 s",
+"5秒": "5 s",
+"10秒": "10 s",
+"15秒": "15 s",
+"固定 · C3 低め": "Fixed · C3 low",
+"固定 · C4 中くらい": "Fixed · C4 middle",
+"固定 · C5 高め": "Fixed · C5 high",
+"基準 A4 = 440 Hz": "Reference A4 = 440 Hz",
+"iPhoneは、マナーモード（消音スイッチ）がオンだと、ドローンやメトロノームの音が鳴らないことがあります。鳴らないときはスイッチを確認してください。イヤホンで聞くと、ドローンなどの音をマイクが拾わず、声だけを測れます。": "On iPhone, the drone and metronome may be silent when the Ring/Silent switch is set to silent. With earphones, the microphone does not pick up those sounds, so only your voice is measured.",
+"キーを推定": "Detect key",
+"和音（複数の音）を表示する【試作】": "Show chords (multiple notes) [experimental]",
+"試作の機能です。単音のチューナーより、精度が低くなります。": "Experimental. Less accurate than the single-note tuner.",
+"このアプリについて": "About this app",
+"運営：nowmusic": "Operated by nowmusic",
+"プライバシーポリシー": "Privacy policy",
+"音名は実音で出します（6弦の開放はE2）。楽譜は、ギター・ベースの楽譜と同じく、1オクターブ上に書きます。": "Note names show sounding pitch (low E string = E2). The staff is written an octave higher, as in guitar and bass music."
 };
