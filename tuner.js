@@ -331,8 +331,8 @@ function updateReadout(hz,now){
   if(hz&&tuning.note!==null){
     lastHeard=now;const c=Math.round(tuning.cents),abs=Math.abs(c),v=$('#verdict');
     setText($('#note'),noteName(tuning.note));delete $('#note').dataset.idle;setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':''}${c} ${translate('セント')}`);setText($('#offset'),offsetLabel());
-    if(tuning.locked||abs<=5){v.dataset.state='hit';setLocalizedText(v,'✓ ぴったり合っています');}
-    else if(abs<=10){v.dataset.state='hit';setLocalizedText(v,'ほぼ合っています');}
+    if(tuning.locked||abs<=5){v.dataset.state='hit';setLocalizedText(v,'✓ ジャスト！');}
+    else if(abs<=10){v.dataset.state='hit';setLocalizedText(v,'ほぼジャスト');}
     else{v.dataset.state=c>0?'sharp':'flat';setLocalizedText(v,c>0?`${abs} セント 高め ↓ 少し下げて`:`${abs} セント 低め ↑ 少し上げて`);}
   }else if(now-lastHeard>400)resetReadout();
 }
@@ -349,7 +349,6 @@ function drawStream(ctx,w,h,s,e,mid,mono){
   ctx.font=`700 14px ${mono}`;ctx.textBaseline='alphabetic';
   ctx.textAlign='left';ctx.fillStyle=colors.flat;ctx.fillText(translate('♭ 低い'),s,18);
   ctx.textAlign='right';ctx.fillStyle=colors.sharp;ctx.fillText(translate('高い ♯'),e,18);
-  ctx.textAlign='center';ctx.fillStyle=colors.hit;ctx.fillText(translate('ぴったり'),mid,18);
   ctx.save();ctx.beginPath();ctx.roundRect(s,ty,e-s,th,th/2);ctx.clip();
   ctx.fillStyle=colors.line+'55';ctx.fillRect(s,ty,e-s,th);
   ctx.fillStyle=colors.hit+'66';ctx.fillRect(mid-per*.05,ty,per*.1,th);               // in-tune zone, ±5 cents
@@ -373,9 +372,22 @@ function drawStream(ctx,w,h,s,e,mid,mono){
     ctx.fillText(noteName(n),x,h-6);
   }
   ctx.globalAlpha=1;
+  drawTargetMarks(ctx,mid,ty,th);
   // fixed needle in the middle; the strip slides under it
   if(has){ctx.shadowColor=col;ctx.shadowBlur=12;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(mid-4,ty-6,8,th+12,4);ctx.fill();ctx.shadowBlur=0;
     ctx.strokeStyle=colors.ink||'#fff';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(mid-4,ty-6,8,th+12,4);ctx.stroke();}
+}
+/* target marks: a ▼ above and a ▲ below the centre; they change colour and grow as the pitch gets close */
+function drawTargetMarks(ctx,mid,ty,th){
+  const has=tuning.note!==null,ab=has?Math.abs(tuning.cents):99,inTune=has&&(tuning.locked||ab<=5);
+  const near=has?Math.max(0,Math.min(1,1-ab/30)):0;
+  const col=!has?colors.mute:inTune?colors.hit:tuning.cents<0?colors.flat:colors.sharp;
+  const k=inTune?1.55:1+.3*near,w=8*k,hgt=10*k;
+  ctx.save();ctx.globalAlpha=has?(inTune?1:.55+.45*near):.45;ctx.fillStyle=col;
+  if(inTune){ctx.shadowColor=colors.hit;ctx.shadowBlur=14;}
+  ctx.beginPath();ctx.moveTo(mid-w,ty-9-hgt);ctx.lineTo(mid+w,ty-9-hgt);ctx.lineTo(mid,ty-9);ctx.closePath();ctx.fill();            // ▼ above
+  ctx.beginPath();ctx.moveTo(mid-w,ty+th+9+hgt);ctx.lineTo(mid+w,ty+th+9+hgt);ctx.lineTo(mid,ty+th+9);ctx.closePath();ctx.fill();    // ▲ below
+  ctx.restore();
 }
 function drawMeter(){
   const canvas=$('#meter');if(canvas.closest('[hidden]'))return;
@@ -390,7 +402,6 @@ function drawMeter(){
   ctx.font=`700 14px ${mono}`;ctx.textBaseline='alphabetic';
   ctx.textAlign='left';ctx.fillStyle=colors.flat;ctx.fillText(translate('♭ 低い'),s,18);
   ctx.textAlign='right';ctx.fillStyle=colors.sharp;ctx.fillText(translate('高い ♯'),e,18);
-  ctx.textAlign='center';ctx.fillStyle=colors.hit;ctx.fillText(translate('ぴったり'),mid,18);
   // track: three zones, the in-tune zone (±5 cents) clearly marked
   ctx.save();ctx.beginPath();ctx.roundRect(s,ty,e-s,th,th/2);ctx.clip();
   ctx.fillStyle=colors.flat+'38';ctx.fillRect(s,ty,X(-5)-s,th);
@@ -403,9 +414,10 @@ function drawMeter(){
   ctx.strokeStyle=colors.line;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(s,ty,e-s,th,th/2);ctx.stroke();
   // ticks and numbers under the track
   ctx.lineCap='round';ctx.font=`600 13px ${mono}`;ctx.textAlign='center';
-  for(let q=-5;q<=5;q++){const ct=q*R/5,x=X(ct),major=q%5===0||q===0;ctx.strokeStyle=ct===0?colors.hit:colors.mute;ctx.lineWidth=major?2.5:1.5;ctx.beginPath();ctx.moveTo(x,ty+th+4);ctx.lineTo(x,ty+th+(major?13:9));ctx.stroke();}
+  for(let q=-5;q<=5;q++){if(q===0)continue;const ct=q*R/5,x=X(ct),major=q%5===0;ctx.strokeStyle=ct===0?colors.hit:colors.mute;ctx.lineWidth=major?2.5:1.5;ctx.beginPath();ctx.moveTo(x,ty+th+4);ctx.lineTo(x,ty+th+(major?13:9));ctx.stroke();}
   ctx.fillStyle=colors.mute;
   for(const ct of [-R,-R/2,0,R/2,R]){ctx.textAlign=ct===-R?'left':ct===R?'right':'center';ctx.fillText(ct>0?`+${ct}`:ct<0?`−${-ct}`:'0',X(ct),h-6);}
+  drawTargetMarks(ctx,mid,ty,th);
   // needle: a tall bar with a pointer, always above the track
   if(tuning.note!==null){const x=X(tuning.cents),col=tuning.locked?colors.hit:tuning.cents<0?colors.flat:colors.sharp;
     ctx.shadowColor=col;ctx.shadowBlur=12;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x-4,ty-6,8,th+12,4);ctx.fill();ctx.shadowBlur=0;
