@@ -69,8 +69,13 @@ const keyFinder=createKeyFinder();let keyState={key:null,confidence:0,estimating
  $('#key-lines').checked=get('vtm-key-lines')!=='false';$('#key-outside').checked=get('vtm-key-outside')!=='false';}
 const keyEnabled=()=>$('#key-assist').checked;
 function activeKey(){if(!keyEnabled())return null;return parseKey($('#key-select').value)||keyState.key;}
-function refreshKeyScale(){const k=activeKey();keyScale=k?scaleOf(k):null;keyTonic=k?k.tonic:null;}
-const keyPc=m=>((Math.round(m)%12)+12)%12;
+function markKeyboards(){
+  for(const b of document.querySelectorAll('#keyboard .key,#settings-keyboard .key')){const pc=((Number(b.dataset.midi??b.dataset.pc)||0)%12+12)%12;if(b.dataset.midi===undefined&&b.dataset.pc===undefined)continue;
+    b.classList.toggle('in-key',!!keyScale&&keyScale.has(pc));b.classList.toggle('key-tonic',keyTonic!==null&&pc===keyTonic);}
+}
+let keyMarkSig='';document.addEventListener('vtm-keyboard-rendered',markKeyboards);
+function refreshKeyScale(){const k=activeKey();keyScale=k?scaleOf(k):null;keyTonic=k?k.tonic:null;const sig=k?keyId(k)+(isTrumpet()?'t':''):'';if(sig!==keyMarkSig){keyMarkSig=sig;markKeyboards();}}
+const keyPc=m=>((Math.round(writtenMidi(m))%12)+12)%12;   // keys are read in the notation shown (written pitch for B♭ trumpet)
 function updateKeyBadge(){
   {const mk=keyEnabled()?(parseKey($('#key-select').value)||keyState.key):null;$('#drone-from-key').hidden=!mk;$('#scale-play').hidden=!mk;}
   const badge=$('#key-badge');badge.hidden=!keyEnabled();if(!keyEnabled()){keyBadgeText='';return;}
@@ -107,7 +112,7 @@ async function toggleScale(){
   const k=activeKey();if(!k)return;
   try{await ensureAudio();}catch{message('音を開始できませんでした。もう一度お試しください。',true);return;}
   const steps=k.mode==='maj'?[0,2,4,5,7,9,11,12]:[0,2,3,5,7,8,10,12];
-  const root=57+(((k.tonic-57)%12)+12)%12,seq=[...steps,...steps.slice(0,-1).reverse()].map(n=>root+n),shift=12*Math.log2(tunerReference/440);
+  const root=57+(((k.tonic-57)%12)+12)%12,seq=[...steps,...steps.slice(0,-1).reverse()].map(n=>concertMidi(root+n)),shift=12*Math.log2(tunerReference/440);
   let voice=null,timer=0,i=0;const btn=$('#scale-play');setLocalizedText(btn,'■ 止める');
   const done=()=>{voice?.stop();clearTimeout(timer);scalePlay=null;setLocalizedText(btn,'▶ 音階');};
   scalePlay={cancel:done};
@@ -171,7 +176,7 @@ holdControls.innerHTML='<button type="button" id="pitch-hold" aria-pressed="fals
 $('.graph-wrap').insertBefore(holdControls,$('.gesture-tip'));
 $('#pitch-instrument').replaceChildren(...Object.entries(instruments).map(([id,p])=>localizedOption(p.label,id)));$('#pitch-instrument').value=keyboardInstrument;
 $('#pitch-instrument').onchange=()=>{$('#keyboard-instrument').value=$('#pitch-instrument').value;$('#keyboard-instrument').dispatchEvent(new Event('change'));};
-function syncPitchHold(){const en=getLanguage()==='en';$('#pitch-tone-label').textContent=en?'Tone':'音色';$('#pitch-hold').textContent=en?'Hold tone'+(pitchHold?' · On':' · Off'):'音を保持'+(pitchHold?'：オン':'：オフ');$('#pitch-hold').setAttribute('aria-pressed',String(pitchHold));{const kh=$('#kb-hold'),km=$('#kb-mute');if(kh){kh.textContent=$('#pitch-hold').textContent;kh.setAttribute('aria-pressed',String(pitchHold));}if(km)km.textContent=$('#pitch-mute').textContent;}$('#pitch-mute').textContent=en?'■ Mute':'■ 消音';$('#pitch-hold-help').hidden=!pitchHold;$('#pitch-hold-help').textContent=en?'Tap another key to change notes; tap the same key to stop. For a continuous tone, choose sine or organ. Piano and plucked sounds fade naturally.':'別の鍵盤で切り替え、同じ鍵盤でもう一度押すと停止。長く鳴らすにはサイン波・オルガンがおすすめ。ピアノなどは自然に減衰します。';}
+function syncPitchHold(){const en=getLanguage()==='en';$('#pitch-tone-label').textContent=en?'Tone':'音色';$('#pitch-hold').textContent=en?'Hold tone'+(pitchHold?' · On':' · Off'):'音を保持'+(pitchHold?'：オン':'：オフ');$('#pitch-hold').setAttribute('aria-pressed',String(pitchHold));{const kh=$('#kb-hold'),km=$('#kb-mute');if(kh){kh.textContent=$('#pitch-hold').textContent;kh.setAttribute('aria-pressed',String(pitchHold));}if(km)km.textContent=en?'■ Mute':'■ 消音';}$('#pitch-mute').textContent=en?'■ Mute':'■ 消音';$('#pitch-hold-help').hidden=!pitchHold;$('#pitch-hold-help').textContent=en?'Tap another key to change notes; tap the same key to stop. For a continuous tone, choose sine or organ. Piano and plucked sounds fade naturally.':'別の鍵盤で切り替え、同じ鍵盤でもう一度押すと停止。長く鳴らすにはサイン波・オルガンがおすすめ。ピアノなどは自然に減衰します。';}
 $('#pitch-hold').onclick=()=>{heldKeyboard.stopAll();pitchHold=!pitchHold;syncPitchHold();};
 $('#pitch-mute').onclick=()=>heldKeyboard.stopAll();
 
@@ -208,6 +213,7 @@ createSettingsKeyboard();
 
 /* ---------- instrument mode, reference pitch, note names ---------- */
 function syncInstrument(){const en=getLanguage()==='en';$('#instrument-help').textContent=isTrumpet()?(en?'B♭ trumpet notation: written C4 sounds B♭3 (about 233 Hz). Note names use written pitch; detection uses concert pitch.':'B♭管用：楽譜のド（C4）は実音シ♭（B♭3・約233 Hz）。音名は移調表示、判定は実音です。'):(en?'Displays concert pitch.':'実際に鳴っている音の高さを表示します。');$('#playing-instrument').value=getInstrument();}
+$('#playing-instrument').addEventListener('change',()=>{keyFinder.reset();keyState={key:null,confidence:0,estimating:true};keyMarkSig='';});
 $('#playing-instrument').onchange=()=>{
   if(sessionRecorder?.active()){$('#playing-instrument').value=getInstrument();$('#instrument-help').textContent=getLanguage()==='en'?'Stop recording before changing instruments.':'録画を停止してから楽器を切り替えてください。';return;}
   heldKeyboard.stopAll();setInstrument($('#playing-instrument').value);for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();syncInstrument();resetReadout();draw();
@@ -508,7 +514,7 @@ $('#drone-toggle').onclick=async()=>{
 for(const id of ['drone-note','drone-octave','drone-fifth','drone-volume'])$('#'+id).addEventListener(id==='drone-volume'?'input':'change',()=>{
   put('vtm-drone-note',$('#drone-note').value);put('vtm-drone-octave',$('#drone-octave').value);put('vtm-drone-fifth',String($('#drone-fifth').checked));put('vtm-drone-volume',$('#drone-volume').value);
   drone.update(droneParams());});
-$('#drone-from-key').onclick=()=>{const k=parseKey($('#key-select').value)||keyState.key;if(!k)return;$('#drone-note').value=String(k.tonic);$('#drone-note').dispatchEvent(new Event('change'));};
+$('#drone-from-key').onclick=()=>{const k=parseKey($('#key-select').value)||keyState.key;if(!k)return;$('#drone-note').value=String(((concertMidi(k.tonic)%12)+12)%12);$('#drone-note').dispatchEvent(new Event('change'));};
 
 const bpmDots=()=>{const host=$('#beat-dots');host.replaceChildren(...Array.from({length:Number($('#beats').value)},(_,i)=>{const d=document.createElement('span');d.className=i===0?'dot accent':'dot';return d;}));};
 const metro=createMetronome({ensureAudio,getOutput:()=>playbackBus,onBeat:i=>{[...$('#beat-dots').children].forEach((d,n)=>d.classList.toggle('on',n===i));}});

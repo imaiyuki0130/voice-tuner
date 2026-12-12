@@ -32,7 +32,7 @@ export function setupScrollKeyboard({held,styleKey,noteName}){
    board.style.width=whites*54+'px';viewport.addEventListener('scroll',()=>{for(const key of board.children)held.releaseButton(key);},{passive:true});
   }
   for(let i=0;i<host.children.length;i++)host.children[i].scrollLeft=positions[i]||0;
-  localize();
+  localize();document.dispatchEvent(new Event('vtm-keyboard-rendered'));
  }
  function localize(){const en=getLanguage()==='en';toneText.textContent=en?'Sound':'音色';layoutText.textContent=en?'Keyboard layout':'鍵盤の表示';tone.replaceChildren(...Object.entries(instruments).map(([id,v])=>new Option(translate(v.label),id)));syncTone();layout.replaceChildren(new Option(en?'One row':'1段','1'),new Option(en?'Two rows':'2段','2'));layout.value=rows;hint.textContent=en?'Hold to play · Swipe to move':'長押しで鳴らす · 左右にスワイプ';}
  document.querySelector('.keyboard-drawer')?.addEventListener('toggle',()=>{held.stopAll();if(document.querySelector('.keyboard-drawer').open)requestAnimationFrame(jump);});
