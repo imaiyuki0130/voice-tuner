@@ -293,3 +293,7 @@ body[data-reading-align=center] .reading{display:flex;flex-direction:column;alig
 body[data-reading-align=center] #note{width:auto;min-width:2.2em;text-align:center}
 body[data-reading-align=center] .note-meta{display:grid;justify-items:center;gap:1px;padding-bottom:0}
 body[data-reading-align=center] .note-meta span{overflow:visible;text-overflow:clip}
+
+.sticky-read{position:relative}
+.instrument-badge{position:absolute;top:0;right:0;z-index:2;min-height:0!important;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--match);background:color-mix(in srgb,var(--match) 16%,var(--bg));color:var(--match);font-size:12px;font-weight:800;white-space:nowrap}
+@media (max-width:699px){.sticky-read{position:sticky}}

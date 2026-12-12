@@ -10,7 +10,7 @@ import {translate,getLanguage,setLocalizedText,setLocalizedAttribute,localizedOp
 import {createHeldKeyboard,instruments,startKeyboardVoice} from './keyboard-audio.js';
 import {setupScrollKeyboard} from './scroll-keyboard.js';
 import {keyAppearance} from './key-colors.js';
-import {writtenMidi,concertMidi,isTrumpet,getInstrument,setInstrument,noteName as displayNoteName} from './instrument-display.js';
+import {writtenMidi,concertMidi,isTrumpet,getInstrument,setInstrument,instrumentModes,instrumentShort,noteName as displayNoteName} from './instrument-display.js';
 import {offsetCents} from './temperament.js';
 import {createDrone} from './drone.js';
 import {createMetronome,createTapTempo} from './metronome.js';
@@ -212,12 +212,22 @@ $('#key-colors-on').onchange=$('#black-key-colors').onchange=()=>{keyboardColors
 createSettingsKeyboard();
 
 /* ---------- instrument mode, reference pitch, note names ---------- */
-function syncInstrument(){const en=getLanguage()==='en';$('#instrument-help').textContent=isTrumpet()?(en?'B♭ trumpet notation: written C4 sounds B♭3 (about 233 Hz). Note names use written pitch; detection uses concert pitch.':'B♭管用：楽譜のド（C4）は実音シ♭（B♭3・約233 Hz）。音名は移調表示、判定は実音です。'):(en?'Displays concert pitch.':'実際に鳴っている音の高さを表示します。');$('#playing-instrument').value=getInstrument();}
+const flatName=m=>['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'][((m%12)+12)%12]+(Math.floor(m/12)-1);
+function syncInstrument(){
+  const en=getLanguage()==='en',sel=$('#playing-instrument');
+  if(!sel.options.length)sel.replaceChildren(...Object.entries(instrumentModes).map(([id,m])=>localizedOption(m.label,id)));
+  sel.value=getInstrument();
+  if(isTrumpet()){const c=60-(writtenMidi(60)-60),hz=440*2**((c-69)/12);
+    $('#instrument-help').textContent=en?`Written C4 sounds ${flatName(c)} (about ${Math.round(hz)} Hz). Note names use written pitch; detection uses concert pitch.`:`楽譜のド（C4）は実音${flatName(c)}（約${Math.round(hz)} Hz）。音名は移調表示、判定は実音です。`;}
+  else $('#instrument-help').textContent=en?'Displays concert pitch.':'実際に鳴っている音の高さを表示します。';
+  const badge=$('#instrument-badge');badge.hidden=!isTrumpet();if(isTrumpet()){badge.textContent=(en?'Transposed: ':'移調表示：')+translate(instrumentShort());}
+}
 $('#playing-instrument').addEventListener('change',()=>{keyFinder.reset();keyState={key:null,confidence:0,estimating:true};keyMarkSig='';});
 $('#playing-instrument').onchange=()=>{
   if(sessionRecorder?.active()){$('#playing-instrument').value=getInstrument();$('#instrument-help').textContent=getLanguage()==='en'?'Stop recording before changing instruments.':'録画を停止してから楽器を切り替えてください。';return;}
   heldKeyboard.stopAll();setInstrument($('#playing-instrument').value);for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();syncInstrument();resetReadout();draw();
 };
+$('#instrument-badge').onclick=()=>{if(!$('#app-settings').open)$('#open-settings').click();};
 $('#tuner-reference').onchange=()=>{const input=$('#tuner-reference'),n=Number(input.value);if(!input.value||!input.checkValidity()){input.reportValidity();input.value=tunerReference;return;}heldKeyboard.stopAll();tunerReference=n;put('vtm-tuner-reference',String(n));resetReadout();if(audio)drone.retune(audio);};
 $('#note-language').onchange=()=>{noteLanguage=$('#note-language').value;put('cantabile-note-language',noteLanguage);for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();resetReadout();draw();};
 $('#reading-align').onchange=()=>{document.body.dataset.readingAlign=$('#reading-align').value;put('cantabile-reading-align',$('#reading-align').value);};

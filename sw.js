@@ -1,5 +1,5 @@
 // Works offline: pages and scripts try the network first (so updates show up), sounds and icons come from the cache.
-const CACHE='voice-tuner-v15';
+const CACHE='voice-tuner-v16';
 const SHELL=['./','index.html','tuner.js','tuner.css','tuner-en.js','i18n.js','pitch.js','tuning.js','pitch-view.js','pitch-response.js','audio-levels.js','mic-processing.js','mic-start.js','keyboard-audio.js','piano-samples.js','scroll-keyboard.js','key-colors.js','instrument-display.js','user-storage.js','plot-zoom.js','session-recorder.js','tuner-meter.js','key-finder.js','temperament.js','drone.js','metronome.js','range-tracker.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',
  ...[36,42,48,54,60,66,72,78,84].map(n=>`audio/piano/${n}.wav`),'audio/piano/CREDITS.txt','audio/piano/LICENSE.txt'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));});
