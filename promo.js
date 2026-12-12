@@ -17,40 +17,28 @@ export const PROMOS=[
   {id:'amz-hp',type:'amazon',weight:2,label:'PR',title:'モニターヘッドホン',text:'伴奏と声のバランスを確かめやすくなります。',cta:'Amazonで見る',url:()=>amazon('モニターヘッドホン')},
 ];
 
-const DAY=24*3600*1000;
 const get=k=>{try{return appStorage.getItem(k);}catch{return null;}},put=(k,v)=>{try{appStorage.setItem(k,v);}catch{}};
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
 export const amazonActive=()=>!!AMAZON_TAG;
 const pool=()=>PROMOS.filter(p=>p.type==='own'||amazonActive());
-function pick(){const list=pool(),total=list.reduce((a,p)=>a+p.weight,0);let r=Math.random()*total;for(const p of list){r-=p.weight;if(r<0)return p;}return list[0];}
+// weighted random, never the one that is showing / was shown last
+function pick(avoid){const all=pool(),list=all.length>1?all.filter(p=>p.id!==avoid):all,total=list.reduce((a,p)=>a+p.weight,0);let r=Math.random()*total;for(const p of list){r-=p.weight;if(r<0)return p;}return list[0];}
 
-export function setupPromo({root,onChange,delayMs=0}){
-  const enabled=()=>get('vtm-promo')!=='false';
-  function hide(){root.hidden=true;root.replaceChildren();onChange?.();}
+const ROTATE_MS=10*60*1000;
+// Always shown: a different one at every launch, and changing every 10 minutes while the app stays open.
+export function setupPromo({root,onChange,rotateMs=ROTATE_MS}){
+  let current=null,changedAt=0;
   function show(p){
     root.replaceChildren();
     const a=document.createElement('a');a.className='promo-body';a.href=p.url();a.target='_blank';a.rel='noopener sponsored';a.dataset.promo=p.id;
     const tag=document.createElement('span');tag.className='promo-tag';tag.textContent=p.label;
     const text=document.createElement('span');text.className='promo-text';
     const t=document.createElement('strong');t.textContent=`${p.title} ›`;const s=document.createElement('span');s.textContent=p.text;text.append(t,s);
-    a.append(tag,text);
-    const x=document.createElement('button');x.type='button';x.className='promo-x';x.setAttribute('aria-label','閉じる');x.textContent='×';
-    x.onclick=()=>{put('vtm-promo-off-until',String(Date.now()+7*DAY));hide();};
-    root.append(a,x);root.dataset.kind=p.type;root.hidden=false;onChange?.();
+    a.append(tag,text);root.append(a);root.dataset.kind=p.type;root.hidden=false;
+    current=p.id;changedAt=Date.now();put('vtm-promo-last',p.id);onChange?.();
   }
-  // at most once a day, never within a week of the user closing it; stays until closed or the app is left
-  function maybeShow(){
-    if(!root.hidden||!enabled()||getLanguage()!=='ja')return;
-    if(Date.now()<Number(get('vtm-promo-off-until')||0))return;
-    if(get('vtm-promo-day')===today())return;
-    put('vtm-promo-day',today());show(pick());
-  }
-  // shown right at launch: the bottom strip does not get in the way, and many people never stop the microphone before leaving
-  let timer=setTimeout(function wait(){if(document.hidden){timer=setTimeout(wait,5000);return;}maybeShow();},delayMs);
-  return {
-    onMicStopped:maybeShow,
-    hide,
-    isEnabled:enabled,
-    setEnabled(v){put('vtm-promo',String(!!v));if(!v)hide();}
-  };
+  const next=()=>{if(getLanguage()!=='ja'){root.hidden=true;onChange?.();return;}show(pick(current||get('vtm-promo-last')));};
+  next();
+  const check=()=>{if(!document.hidden&&Date.now()-changedAt>=rotateMs)next();};
+  setInterval(check,30000);document.addEventListener('visibilitychange',check);
+  return {next};
 }

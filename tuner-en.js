@@ -379,7 +379,6 @@ export const english = {
 "ト音記号（標準）": "Treble clef (default)",
 "ト音記号・下に8（テノール・男声）": "Treble clef, 8 below (tenor / male voice)",
 "ヘ音記号": "Bass clef",
-"おすすめの表示": "Recommendations",
-"運営者からのおすすめを表示する（マイクを止めたとき、1日1回まで）": "Show recommendations from the developer (when the mic is stopped, at most once a day)",
+"広告について": "About ads",
 "Amazonのアソシエイトとして、Voice Tunerは適格販売により収入を得ています。": "As an Amazon Associate, Voice Tuner earns from qualifying purchases."
 };

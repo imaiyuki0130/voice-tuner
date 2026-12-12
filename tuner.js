@@ -704,8 +704,8 @@ function stopMic(){
 let userStopped=false;
 const slotSync=()=>{const p=!$('#promo').hidden;$('#ad-slot').hidden=!(ads||p);$('.ad-box').hidden=p||!ads;};
 const promo=setupPromo({root:$('#promo'),onChange:slotSync});
-{const el=$('#promo-on');el.checked=promo.isEnabled();el.onchange=()=>promo.setEnabled(el.checked);$('#promo-amazon-note').hidden=!amazonActive();}
-$('#microphone').onclick=()=>{if(stream){userStopped=true;stopMic();message('マイクを停止しました。');promo.onMicStopped();}else{userStopped=false;promo.hide();void startMic();}};
+$('#promo-sheet').hidden=!amazonActive();   // the Amazon associate notice, only needed once Amazon items are on
+$('#microphone').onclick=()=>{if(stream){userStopped=true;stopMic();message('マイクを停止しました。');}else{userStopped=false;void startMic();}};
 function tick(now){
   if(!stream)return;
   polyUpdate(now);
