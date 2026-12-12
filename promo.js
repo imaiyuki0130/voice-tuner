@@ -24,7 +24,7 @@ export const amazonActive=()=>!!AMAZON_TAG;
 const pool=()=>PROMOS.filter(p=>p.type==='own'||amazonActive());
 function pick(){const list=pool(),total=list.reduce((a,p)=>a+p.weight,0);let r=Math.random()*total;for(const p of list){r-=p.weight;if(r<0)return p;}return list[0];}
 
-export function setupPromo({root,onChange,delayMs=30000}){
+export function setupPromo({root,onChange,delayMs=0}){
   const enabled=()=>get('vtm-promo')!=='false';
   function hide(){root.hidden=true;root.replaceChildren();onChange?.();}
   function show(p){
@@ -45,7 +45,7 @@ export function setupPromo({root,onChange,delayMs=30000}){
     if(get('vtm-promo-day')===today())return;
     put('vtm-promo-day',today());show(pick());
   }
-  // many people never stop the microphone and just leave the app, so also show it after a short time of use
+  // shown right at launch: the bottom strip does not get in the way, and many people never stop the microphone before leaving
   let timer=setTimeout(function wait(){if(document.hidden){timer=setTimeout(wait,5000);return;}maybeShow();},delayMs);
   return {
     onMicStopped:maybeShow,
