@@ -297,3 +297,12 @@ body[data-reading-align=center] .note-meta span{overflow:visible;text-overflow:c
 .sticky-read{position:relative}
 .instrument-badge{position:absolute;top:0;right:0;z-index:2;min-height:0!important;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--match);background:color-mix(in srgb,var(--match) 16%,var(--bg));color:var(--match);font-size:12px;font-weight:800;white-space:nowrap}
 @media (max-width:699px){.sticky-read{position:sticky}}
+
+/* chord mode */
+.poly-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;min-height:38px}
+.poly-chips{display:flex;gap:8px;flex-wrap:wrap;min-height:34px;align-items:center}
+.poly-chip{min-width:52px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--sunk);font-weight:800;font-size:17px;text-align:center}
+.poly-chip.empty{color:var(--mute);font-weight:600}
+.poly-chord{font-size:20px;color:var(--match)}
+.poly-row .hint{grid-column:1/-1;margin:0}
+.pitch-key.poly-hit{box-shadow:inset -8px 0 0 var(--match);font-weight:800}

@@ -316,6 +316,8 @@ export const english = {
 "音を探しています": "Listening for a note",
 "チューナーを表示してから録画してください。": "Show the tuner before recording.",
 "保存": "Save",
+"和音（複数の音）を表示【試作】": "Show chords (several notes) [experimental]",
+"試作機能：2〜3音までの音名を表示します。精度は単音のチューナーより低く、オクターブ違いや近い音は見落とすことがあります。": "Experimental: shows up to 3 simultaneous note names. It is less accurate than the single-note tuner and may miss octaves or very close notes.",
 "B♭管": "B♭",
 "B♭管 低音": "B♭ low",
 "E♭管": "E♭",

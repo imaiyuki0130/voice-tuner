@@ -15,6 +15,7 @@ import {offsetCents} from './temperament.js';
 import {createDrone} from './drone.js';
 import {createMetronome,createTapTempo} from './metronome.js';
 import {createRangeTracker} from './range-tracker.js';
+import {detectNotes,chordName} from './multipitch.js';
 import {createKeyFinder,keyName,relativeKey,scaleOf,parseKey,keyId,TONIC_NAMES} from './key-finder.js';
 import {clampZoom,zoomedSpan,bindPlotZoom} from './plot-zoom.js';
 import {createSessionRecorder} from './session-recorder.js';
@@ -193,6 +194,7 @@ function drawPitchKeyboard(low,high,top,bottom,width){
     styleKey(b,m);
     b.style.top=`${(high-m-.5)*step}px`;b.style.height=`${step}px`;b.style.fontSize=`${Math.max(8,Math.min(12,step*.66))}px`;
     const tuned=tuning.locked&&tuning.note===m;
+    b.classList.toggle('poly-hit',polyOn&&polyShown.has(m));
     b.classList.toggle('in-tune',tuned);
     {const inK=keyScale?keyScale.has(keyPc(m)):false;b.classList.toggle('in-key',!!keyScale&&inK);b.classList.toggle('out-key',!!keyScale&&!inK);b.classList.toggle('key-tonic',keyTonic!==null&&keyPc(m)===keyTonic);}
     setLocalizedText(b,`${tuned?'✓ ':''}${noteName(m)}`);
@@ -566,6 +568,29 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$(
 addEventListener('appinstalled',()=>{$('#install-app').hidden=true;installPrompt=null;});
 $('#install-app').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();try{await installPrompt.userChoice;}catch{}installPrompt=null;$('#install-app').hidden=true;};
 
+/* ---------- chord mode (experimental): which notes are sounding together ---------- */
+let polyOn=get('vtm-poly')==='true',polyAnalyser=null,polyDb=null,lastPoly=0;const polyCounts=new Map();let polyShown=new Set();
+function polyRender(){
+  const row=$('#poly-row');row.hidden=!polyOn;if(!polyOn)return;
+  const mids=[...polyShown].sort((a,b)=>a-b),chord=mids.length>=3?chordName(mids.map(m=>writtenMidi(m))):null;
+  const chips=$('#poly-chips');chips.replaceChildren(...(mids.length?mids.map(m=>{const e=document.createElement('span');e.className='poly-chip';e.textContent=noteName(m);return e;}):[(()=>{const e=document.createElement('span');e.className='poly-chip empty';e.textContent='—';return e;})()]));
+  $('#poly-chord').textContent=chord||'';
+}
+function polyUpdate(now){
+  if(!polyOn||!polyAnalyser||now-lastPoly<120)return;lastPoly=now;
+  polyAnalyser.getFloatFrequencyData(polyDb);
+  const shift=12*Math.log2(tunerReference/440),res=detectNotes(polyDb,audio.sampleRate,polyAnalyser.fftSize,{maxNotes:3});
+  const present=new Set(res.map(r=>Math.round(r.midi-shift)));
+  for(const m of present)polyCounts.set(m,(polyCounts.get(m)||0)*.55+1);
+  for(const [m,c] of [...polyCounts]){if(!present.has(m)){const v=c*.55;if(v<.3)polyCounts.delete(m);else polyCounts.set(m,v);}}
+  const next=new Set([...polyCounts].filter(([m,c])=>c>=1.45||(polyShown.has(m)&&c>=.5)).map(([m])=>m));   // hysteresis: slow to appear, slow to vanish
+  if([...next].sort().join()!==[...polyShown].sort().join()){polyShown=next;polyRender();}
+}
+function polyReset(){polyCounts.clear();polyShown=new Set();polyRender();}
+function syncPolyUi(){$('#poly-quick').checked=polyOn;polyRender();}
+$('#poly-quick').onchange=()=>{polyOn=$('#poly-quick').checked;put('vtm-poly',String(polyOn));polyReset();syncPolyUi();requestAnimationFrame(()=>{resizePitchPlot();draw();});};
+syncPolyUi();
+
 /* ---------- microphone ---------- */
 function armAudioResume(){
   const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);audio?.resume().then(()=>{if(stream)message('マイクを使用中です。声は端末内で解析しています。');}).catch(()=>{});};
@@ -590,7 +615,8 @@ async function startMic(automatic=false){
     catch(e){if(e.name!=='AudioGestureRequired')throw e;armAudioResume();message('画面を一度タップすると、マイクが動き始めます。',true);}
     source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();
     analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate).fftSize;analyser.smoothingTimeConstant=0;
-    source.connect(analyser);source.connect(recordMix);buffer=new Float32Array(analyser.fftSize);
+    source.connect(analyser);source.connect(recordMix);
+    polyAnalyser=audio.createAnalyser();polyAnalyser.fftSize=16384;polyAnalyser.smoothingTimeConstant=0;polyDb=new Float32Array(polyAnalyser.frequencyBinCount);source.connect(polyAnalyser);polyReset();buffer=new Float32Array(analyser.fftSize);
     const track=stream.getAudioTracks()[0];
     track.onmute=()=>message('マイクの音声が一時的に止まりました。通話や他のアプリが使っていないか確認してください。',true);
     track.onended=()=>{stopMic();message('マイク入力が切断されました。接続を確認して入力を選び直してください。',true);void refreshInputs();};
@@ -613,6 +639,7 @@ function stopMic(){
   cancelNoise();$('#mic-level').value=0;setLocalizedText($('#mic-level-status'),'マイク停止中');sessionRecorder?.stop();
   cancelAnimationFrame(frame);source?.disconnect();analyser?.disconnect();
   if(stream)for(const t of stream.getTracks()){t.onended=null;t.stop();}
+  try{polyAnalyser?.disconnect();}catch{}polyAnalyser=null;polyReset();
   stream=source=analyser=null;try{wake?.release();}catch{}wake=null;$('#wake-note').hidden=true;setAudioSession();
   setLocalizedText($('#microphone'),'マイクを開始');$('#microphone').setAttribute('aria-pressed','false');
   setLocalizedText($('#active-input'),'使用中の入力：停止中');setLocalizedText($('#echo-status'),'マイク開始後に適用状態を表示します。');
@@ -622,6 +649,7 @@ let userStopped=false;
 $('#microphone').onclick=()=>{if(stream){userStopped=true;stopMic();message('マイクを停止しました。');}else{userStopped=false;void startMic();}};
 function tick(now){
   if(!stream)return;
+  polyUpdate(now);
   const rc=responseConfig($('#pitch-response').value,audio.sampleRate);
   if(now-lastAnalysis>=rc.interval){
     lastAnalysis=now;analyser.getFloatTimeDomainData(buffer);
