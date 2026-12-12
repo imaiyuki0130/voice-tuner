@@ -343,3 +343,14 @@ body[data-staff=on] .staff{display:block;position:absolute;left:4px;top:2px;widt
 .staff-acc{fill:var(--ink);font-size:17px;font-weight:700;text-anchor:middle}
 .staff-8{fill:var(--ink2);font-size:11px;font-weight:700;text-anchor:middle}
 body[data-dual=on] #note{min-width:4.6em}
+
+/* scale-degree marks on keyboards while a key is in use: ● tonic  △ third  □ fifth */
+body[data-degrees=on] .key[data-deg="1"]::before,body[data-degrees=on] .key[data-deg="3"]::before,body[data-degrees=on] .key[data-deg="5"]::before{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:15px;line-height:1;font-weight:800;color:var(--trace);pointer-events:none}
+body[data-degrees=on] .key.black[data-deg]::before{color:var(--hit)}
+body[data-degrees=on] .key[data-deg="1"]::before{content:'●';color:var(--match)}
+body[data-degrees=on] .key[data-deg="3"]::before{content:'△'}
+body[data-degrees=on] .key[data-deg="5"]::before{content:'□'}
+body[data-degrees=on] .pitch-key[data-deg="1"]::after,body[data-degrees=on] .pitch-key[data-deg="3"]::after,body[data-degrees=on] .pitch-key[data-deg="5"]::after{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:max(9px,70%);line-height:1;font-weight:800;color:var(--trace);pointer-events:none}
+body[data-degrees=on] .pitch-key[data-deg="1"]::after{content:'●';color:var(--match)}
+body[data-degrees=on] .pitch-key[data-deg="3"]::after{content:'△'}
+body[data-degrees=on] .pitch-key[data-deg="5"]::after{content:'□'}
