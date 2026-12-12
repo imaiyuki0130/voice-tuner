@@ -378,6 +378,5 @@ export const english = {
 "五線の音部記号": "Clef",
 "ト音記号（標準）": "Treble clef (default)",
 "ト音記号・下に8（テノール・男声）": "Treble clef, 8 below (tenor / male voice)",
-"ヘ音記号": "Bass clef",
-"鍵盤に音階の目印を出す（● 主音　△ 3度　□ 5度）": "Mark scale degrees on the keyboards (● tonic  △ 3rd  □ 5th)"
+"ヘ音記号": "Bass clef"
 };

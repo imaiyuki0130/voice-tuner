@@ -71,7 +71,6 @@ let staffOn=get('vtm-staff')==='true',staffClef=['treble','treble8','bass'].incl
  setAccidentals({base:$('#accidental').value,useKey:$('#accidental-key').checked,dual:$('#accidental-dual').checked});document.body.dataset.dual=$('#accidental-dual').checked?'on':'off';
  $('#show-staff').checked=staffOn;$('#staff-clef').value=staffClef;document.body.dataset.staff=staffOn?'on':'off';}
 let lastFlats=useFlats();
-{const el=$('#degree-marks');el.checked=get('vtm-degree-marks')!=='false';document.body.dataset.degrees=el.checked?'on':'off';el.onchange=()=>{put('vtm-degree-marks',String(el.checked));document.body.dataset.degrees=el.checked?'on':'off';};}
 function staffUpdate(midis){
   if(!staffOn)return;
   const off=staffClef==='treble8'?12:0;
@@ -88,15 +87,13 @@ const keyEnabled=()=>$('#key-assist').checked;
 function activeKey(){if(!keyEnabled())return null;return parseKey($('#key-select').value)||keyState.key;}
 function markKeyboards(){
   for(const b of document.querySelectorAll('#keyboard .key,#settings-keyboard .key')){const pc=((Number(b.dataset.midi??b.dataset.pc)||0)%12+12)%12;if(b.dataset.midi===undefined&&b.dataset.pc===undefined)continue;
-    b.classList.toggle('in-key',!!keyScale&&keyScale.has(pc));b.classList.toggle('key-tonic',keyTonic!==null&&pc===keyTonic);b.dataset.deg=degreeOf(pc);}
+    b.classList.toggle('in-key',!!keyScale&&keyScale.has(pc));b.classList.toggle('key-tonic',keyTonic!==null&&pc===keyTonic);}
 }
-let keyMode='maj';
-const degreeOf=pc=>{if(keyTonic===null)return '';const i=((pc-keyTonic)%12+12)%12;return i===0?'1':i===(keyMode==='maj'?4:3)?'3':i===7?'5':'';};
 let keyMarkSig='';document.addEventListener('vtm-keyboard-rendered',markKeyboards);
 const keyUsesFlats=k=>{if(!k)return null;const rel=k.mode==='maj'?k.tonic:(k.tonic+3)%12;return [5,10,3,8,1].includes(rel)?true:[7,2,9,4,11].includes(rel)?false:null;};
 let uiReady=false;
 function relabelNotes(){lastFlats=useFlats();if(!uiReady)return;for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();if(typeof ringBuild==='function'&&$('#poly-ring').firstChild)ringBuild();polyRender();staffUpdateNow();draw();}
-function refreshKeyScale(){const k=activeKey();keyScale=k?scaleOf(k):null;keyTonic=k?k.tonic:null;keyMode=k?k.mode:'maj';setAccidentals({keyFlats:keyUsesFlats(k)});if(useFlats()!==lastFlats)relabelNotes();const sig=k?keyId(k)+(isTrumpet()?'t':''):'';if(sig!==keyMarkSig){keyMarkSig=sig;markKeyboards();}}
+function refreshKeyScale(){const k=activeKey();keyScale=k?scaleOf(k):null;keyTonic=k?k.tonic:null;setAccidentals({keyFlats:keyUsesFlats(k)});if(useFlats()!==lastFlats)relabelNotes();const sig=k?keyId(k)+(isTrumpet()?'t':''):'';if(sig!==keyMarkSig){keyMarkSig=sig;markKeyboards();}}
 const keyPc=m=>((Math.round(writtenMidi(m))%12)+12)%12;   // keys are read in the notation shown (written pitch for B♭ trumpet)
 function updateKeyBadge(){
   {const mk=keyEnabled()?(parseKey($('#key-select').value)||keyState.key):null;$('#drone-from-key').hidden=!mk;$('#scale-play').hidden=!mk;}
@@ -217,7 +214,7 @@ function drawPitchKeyboard(low,high,top,bottom,width){
     const tuned=tuning.locked&&tuning.note===m;
     b.classList.toggle('poly-hit',polyOn&&polyShown.has(m));
     b.classList.toggle('in-tune',tuned);
-    {const inK=keyScale?keyScale.has(keyPc(m)):false;b.classList.toggle('in-key',!!keyScale&&inK);b.classList.toggle('out-key',!!keyScale&&!inK);b.classList.toggle('key-tonic',keyTonic!==null&&keyPc(m)===keyTonic);b.dataset.deg=keyScale?degreeOf(keyPc(m)):'';}
+    {const inK=keyScale?keyScale.has(keyPc(m)):false;b.classList.toggle('in-key',!!keyScale&&inK);b.classList.toggle('out-key',!!keyScale&&!inK);b.classList.toggle('key-tonic',keyTonic!==null&&keyPc(m)===keyTonic);}
     setLocalizedText(b,`${tuned?'✓ ':''}${noteName(m)}`);
     setLocalizedAttribute(b,'aria-label',`${noteName(m)} を鳴らす（グラフ左鍵盤）${tuned?'・音程が合っています':''}`);
     if(host.children[last-m]!==b)host.insertBefore(b,host.children[last-m]||null);
