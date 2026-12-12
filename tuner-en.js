@@ -368,5 +368,15 @@ export const english = {
 "和音モードの表示": "Chord mode display",
 "小さなリング＋バー・グラフ（標準）": "Small ring + bar & graph (default)",
 "音名チップのみ＋バー・グラフ": "Note chips only + bar & graph",
-"大きなリングのみ（バー・グラフなし）": "Large ring only (no bar or graph)"
+"大きなリングのみ（バー・グラフなし）": "Large ring only (no bar or graph)",
+"♯と♭の書き方": "Sharps and flats",
+"♯ を使う（標準）：C♯ D♯ F♯ G♯ A♯": "Use sharps (default): C♯ D♯ F♯ G♯ A♯",
+"♭ を使う：D♭ E♭ G♭ A♭ B♭": "Use flats: D♭ E♭ G♭ A♭ B♭",
+"キーを選択・検出しているときは、キーに合わせて♯／♭を選ぶ": "When a key is selected or detected, follow the key for ♯ / ♭",
+"♯と♭を並べて表示する（C♯／D♭）": "Show sharp and flat together (C♯／D♭)",
+"楽譜（五線）で音を表示する": "Show the note on a staff (sheet music)",
+"五線の音部記号": "Clef",
+"ト音記号（標準）": "Treble clef (default)",
+"ト音記号・下に8（テノール・男声）": "Treble clef, 8 below (tenor / male voice)",
+"ヘ音記号": "Bass clef"
 };

@@ -10,7 +10,8 @@ import {translate,getLanguage,setLocalizedText,setLocalizedAttribute,localizedOp
 import {createHeldKeyboard,instruments,startKeyboardVoice} from './keyboard-audio.js';
 import {setupScrollKeyboard} from './scroll-keyboard.js';
 import {keyAppearance} from './key-colors.js';
-import {writtenMidi,concertMidi,isTrumpet,getInstrument,setInstrument,instrumentModes,instrumentShort,noteName as displayNoteName} from './instrument-display.js';
+import {writtenMidi,concertMidi,isTrumpet,getInstrument,setInstrument,instrumentModes,instrumentShort,noteName as displayNoteName,noteNameFull as displayNoteNameFull,setAccidentals,useFlats,spellWritten} from './instrument-display.js';
+import {createStaff} from './staff.js';
 import {offsetCents} from './temperament.js';
 import {createDrone} from './drone.js';
 import {createMetronome,createTapTempo} from './metronome.js';
@@ -34,6 +35,7 @@ let tuning=updateTuning(null,null,0),viewCenter=63.5,lastViewTime=performance.no
 const pitchFollower=createPitchFollower();
 let noteLanguage='en';{const v=get('cantabile-note-language');if(['en','ja','de','it'].includes(v))noteLanguage=v;}
 const noteName=midi=>displayNoteName(midi,noteLanguage);
+const noteNameFull=midi=>displayNoteNameFull(midi,noteLanguage);   // with the ♯／♭ pair when that option is on
 let tunerReference=440;{const n=Number(get('vtm-tuner-reference'));if(n>=400&&n<=480)tunerReference=n;}
 let keyboardInstrument='sine';{const v=get('vtm-keyboard-instrument');if(Object.hasOwn(instruments,v))keyboardInstrument=v;else if(matchMedia('(pointer:coarse)').matches)keyboardInstrument='loud';}   // phones/tablets: a bright tone is audible on small speakers
 let keyboardColors=false,blackKeyStyle='band';
@@ -62,6 +64,19 @@ const skin=()=>root.dataset.skin==='atelier'?'atelier':'studio';
 }
 document.body.dataset.readingAlign=$('#reading-align').value;
 
+/* ---------- ♯ / ♭ spelling and the staff view ---------- */
+const staffView=createStaff($('#staff'));
+let staffOn=get('vtm-staff')==='true',staffClef=['treble','treble8','bass'].includes(get('vtm-staff-clef'))?get('vtm-staff-clef'):'treble';
+{const b=get('vtm-accidental');$('#accidental').value=b==='flat'?'flat':'sharp';$('#accidental-key').checked=get('vtm-accidental-key')!=='false';$('#accidental-dual').checked=get('vtm-accidental-dual')==='true';
+ setAccidentals({base:$('#accidental').value,useKey:$('#accidental-key').checked,dual:$('#accidental-dual').checked});document.body.dataset.dual=$('#accidental-dual').checked?'on':'off';
+ $('#show-staff').checked=staffOn;$('#staff-clef').value=staffClef;document.body.dataset.staff=staffOn?'on':'off';}
+let lastFlats=useFlats();
+function staffUpdate(midis){
+  if(!staffOn)return;
+  const off=staffClef==='treble8'?12:0;
+  staffView.render({notes:midis.map(m=>Math.round(writtenMidi(m))+off),clef:staffClef,flats:useFlats(),spell:m=>spellWritten(m)});
+}
+
 /* ---------- key assist: estimate the key from what is being sung ---------- */
 const keyFinder=createKeyFinder();let keyState={key:null,confidence:0,estimating:true},keyLastAdd=0,keyScale=null,keyTonic=null,keyBadgeText='';
 {const a=get('vtm-key-assist'),sel=parseKey(get('vtm-key-select'));
@@ -75,7 +90,10 @@ function markKeyboards(){
     b.classList.toggle('in-key',!!keyScale&&keyScale.has(pc));b.classList.toggle('key-tonic',keyTonic!==null&&pc===keyTonic);}
 }
 let keyMarkSig='';document.addEventListener('vtm-keyboard-rendered',markKeyboards);
-function refreshKeyScale(){const k=activeKey();keyScale=k?scaleOf(k):null;keyTonic=k?k.tonic:null;const sig=k?keyId(k)+(isTrumpet()?'t':''):'';if(sig!==keyMarkSig){keyMarkSig=sig;markKeyboards();}}
+const keyUsesFlats=k=>{if(!k)return null;const rel=k.mode==='maj'?k.tonic:(k.tonic+3)%12;return [5,10,3,8,1].includes(rel)?true:[7,2,9,4,11].includes(rel)?false:null;};
+let uiReady=false;
+function relabelNotes(){lastFlats=useFlats();if(!uiReady)return;for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();if(typeof ringBuild==='function'&&$('#poly-ring').firstChild)ringBuild();polyRender();staffUpdateNow();draw();}
+function refreshKeyScale(){const k=activeKey();keyScale=k?scaleOf(k):null;keyTonic=k?k.tonic:null;setAccidentals({keyFlats:keyUsesFlats(k)});if(useFlats()!==lastFlats)relabelNotes();const sig=k?keyId(k)+(isTrumpet()?'t':''):'';if(sig!==keyMarkSig){keyMarkSig=sig;markKeyboards();}}
 const keyPc=m=>((Math.round(writtenMidi(m))%12)+12)%12;   // keys are read in the notation shown (written pitch for B♭ trumpet)
 function updateKeyBadge(){
   {const mk=keyEnabled()?(parseKey($('#key-select').value)||keyState.key):null;$('#drone-from-key').hidden=!mk;$('#scale-play').hidden=!mk;}
@@ -231,6 +249,12 @@ $('#playing-instrument').onchange=()=>{
 };
 $('#instrument-badge').onclick=()=>{if(!$('#app-settings').open)$('#open-settings').click();};
 $('#tuner-reference').onchange=()=>{const input=$('#tuner-reference'),n=Number(input.value);if(!input.value||!input.checkValidity()){input.reportValidity();input.value=tunerReference;return;}heldKeyboard.stopAll();tunerReference=n;put('vtm-tuner-reference',String(n));resetReadout();if(audio)drone.retune(audio);};
+const staffUpdateNow=()=>{if(!staffOn)return;if(polyOn&&polyShown.size)staffUpdate([...polyShown]);else if(tuning.note!==null&&displayMidi!==null)staffUpdate([tuning.note]);else staffUpdate([]);};
+$('#accidental').onchange=$('#accidental-key').onchange=$('#accidental-dual').onchange=()=>{
+  put('vtm-accidental',$('#accidental').value);put('vtm-accidental-key',String($('#accidental-key').checked));put('vtm-accidental-dual',String($('#accidental-dual').checked));
+  setAccidentals({base:$('#accidental').value,useKey:$('#accidental-key').checked,dual:$('#accidental-dual').checked,keyFlats:keyUsesFlats(activeKey())});document.body.dataset.dual=$('#accidental-dual').checked?'on':'off';relabelNotes();
+};
+$('#show-staff').onchange=$('#staff-clef').onchange=()=>{staffOn=$('#show-staff').checked;staffClef=$('#staff-clef').value;put('vtm-staff',String(staffOn));put('vtm-staff-clef',staffClef);document.body.dataset.staff=staffOn?'on':'off';staffView.clear();staffUpdateNow();};
 $('#note-language').onchange=()=>{noteLanguage=$('#note-language').value;put('cantabile-note-language',noteLanguage);for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();resetReadout();draw();};
 $('#reading-align').onchange=()=>{document.body.dataset.readingAlign=$('#reading-align').value;put('cantabile-reading-align',$('#reading-align').value);};
 
@@ -345,11 +369,11 @@ $('#measure-noise').onclick=async()=>{
 };
 
 /* ---------- readout ---------- */
-function resetReadout(){pitchFollower.reset();setLocalizedText($('#note'),'♪');$('#note').dataset.idle='1';setLocalizedText($('#frequency'),'声を出すと音名が表示されます');setText($('#offset'),offsetLabel());displayMidi=null;tuning=updateTuning(tuning,null,performance.now());const v=$('#verdict');v.dataset.state='';setLocalizedText(v,stream?'音を探しています':'マイクを開始してください');}
+function resetReadout(){pitchFollower.reset();if(staffOn)staffUpdate(polyOn&&polyShown.size?[...polyShown]:[]);setLocalizedText($('#note'),'♪');$('#note').dataset.idle='1';setLocalizedText($('#frequency'),'声を出すと音名が表示されます');setText($('#offset'),offsetLabel());displayMidi=null;tuning=updateTuning(tuning,null,performance.now());const v=$('#verdict');v.dataset.state='';setLocalizedText(v,stream?'音を探しています':'マイクを開始してください');}
 function updateReadout(hz,now){
   if(hz&&tuning.note!==null){
     lastHeard=now;const c=Math.round(tuning.cents),abs=Math.abs(c),v=$('#verdict');
-    setText($('#note'),noteName(tuning.note));delete $('#note').dataset.idle;setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':''}${c} ${translate('セント')}`);setText($('#offset'),offsetLabel());
+    setText($('#note'),noteNameFull(tuning.note));delete $('#note').dataset.idle;if(!polyOn||!polyShown.size)staffUpdate([tuning.note]);setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':''}${c} ${translate('セント')}`);setText($('#offset'),offsetLabel());
     if(tuning.locked||abs<=5){v.dataset.state='hit';setLocalizedText(v,'✓ ジャスト！');}
     else if(abs<=10){v.dataset.state='hit';setLocalizedText(v,'ほぼジャスト');}
     else{v.dataset.state=c>0?'sharp':'flat';setLocalizedText(v,c>0?`${abs} セント 高め ↓ 少し下げて`:`${abs} セント 低め ↑ 少し上げて`);}
@@ -573,8 +597,8 @@ let polyOn=get('vtm-poly')==='true',polyAnalyser=null,polyDb=null,lastPoly=0;con
 function polyRender(){
   const row=$('#poly-row');row.hidden=!polyOn;if(!polyOn)return;
   const mids=[...polyShown].sort((a,b)=>a-b),chord=mids.length>=3?chordName(mids.map(m=>writtenMidi(m))):null;
-  const chips=$('#poly-chips');chips.replaceChildren(...(mids.length?mids.map(m=>{const e=document.createElement('span');e.className='poly-chip';e.textContent=noteName(m);return e;}):[(()=>{const e=document.createElement('span');e.className='poly-chip empty';e.textContent='—';return e;})()]));
-  $('#poly-chord').textContent=chord||'';ringRender();
+  const chips=$('#poly-chips');chips.replaceChildren(...(mids.length?mids.map(m=>{const e=document.createElement('span');e.className='poly-chip';e.textContent=noteNameFull(m);return e;}):[(()=>{const e=document.createElement('span');e.className='poly-chip empty';e.textContent='—';return e;})()]));
+  $('#poly-chord').textContent=chord||'';ringRender();if(mids.length)staffUpdate(mids);
 }
 function polyUpdate(now){
   if(!polyOn||!polyAnalyser||now-lastPoly<120)return;lastPoly=now;
@@ -753,3 +777,4 @@ if($('#auto-mic').checked)setTimeout(()=>{if(!stream&&!micPending&&!document.hid
 {const st=$('#session-status');let base=st.textContent;
  new MutationObserver(()=>{st.dataset.custom=st.textContent!==base?'1':'';}).observe(st,{childList:true,characterData:true,subtree:true});
  document.addEventListener('vtm-language-change',()=>setTimeout(()=>{base=st.textContent;st.dataset.custom='';},0));}
+uiReady=true;staffUpdateNow();

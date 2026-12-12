@@ -13,13 +13,18 @@ export function detectPitch(samples, sampleRate, minRms=0.008,{minHz=65,maxHz=11
 }
 export const frequencyToMidi=hz=>69+12*Math.log2(hz/440);
 export const midiToFrequency=midi=>440*2**((midi-69)/12);
-export function noteName(midi, language='en'){
-  const names={
-    en:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],
-    ja:['ハ','嬰ハ','ニ','嬰ニ','ホ','ヘ','嬰ヘ','ト','嬰ト','イ','嬰イ','ロ'],
-    de:['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'],
-    it:['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si']
-  };
-  const n=Math.round(midi);
-  return (names[language]||names.en)[((n%12)+12)%12]+(Math.floor(n/12)-1);
+const NAMES={
+  en:[['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B']],
+  ja:[['ハ','嬰ハ','ニ','嬰ニ','ホ','ヘ','嬰ヘ','ト','嬰ト','イ','嬰イ','ロ'],['ハ','変ニ','ニ','変ホ','ホ','ヘ','変ト','ト','変イ','イ','変ロ','ロ']],
+  de:[['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'],['C','Des','D','Es','E','F','Ges','G','As','A','B','H']],
+  it:[['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],['Do','Re♭','Re','Mi♭','Mi','Fa','Sol♭','Sol','La♭','La','Si♭','Si']]
+};
+export function noteName(midi, language='en', flats=false){
+  const n=Math.round(midi),t=NAMES[language]||NAMES.en;
+  return t[flats?1:0][((n%12)+12)%12]+(Math.floor(n/12)-1);
+}
+// letter / accidental / octave for drawing on a staff (English letters)
+export function spellMidi(midi, flats=false){
+  const n=Math.round(midi),name=NAMES.en[flats?1:0][((n%12)+12)%12];
+  return {letter:name[0],acc:name[1]||'',octave:Math.floor(n/12)-1};
 }

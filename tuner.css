@@ -331,3 +331,15 @@ body[data-poly-style=compact] .poly-row{grid-template-columns:auto 1fr;column-ga
 body[data-poly-style=compact] .poly-chord{grid-column:2}
 body[data-poly-style=compact] .ring-label{font-size:19px}
 body[data-poly-style=ring] .poly-ring{grid-column:1/-1}
+
+/* staff (sheet-music) view, top-left of the readout */
+.staff{display:none}
+body[data-staff=on] .staff{display:block;position:absolute;left:4px;top:2px;width:104px;height:76px;overflow:visible;pointer-events:none}
+.staff-line{stroke:var(--mute);stroke-width:1;opacity:.75}
+.staff-clef{stroke:var(--ink2);stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.staff-dot{fill:var(--ink2)}
+.staff-note{fill:var(--ink)}
+.staff-stem{stroke:var(--ink);stroke-width:1.7}
+.staff-acc{fill:var(--ink);font-size:17px;font-weight:700;text-anchor:middle}
+.staff-8{fill:var(--ink2);font-size:11px;font-weight:700;text-anchor:middle}
+body[data-dual=on] #note{min-width:4.6em}
