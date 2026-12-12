@@ -248,7 +248,7 @@ function syncInstrument(){
 $('#playing-instrument').addEventListener('change',()=>{keyFinder.reset();keyState={key:null,confidence:0,estimating:true};keyMarkSig='';});
 $('#playing-instrument').onchange=()=>{
   if(sessionRecorder?.active()){$('#playing-instrument').value=getInstrument();$('#instrument-help').textContent=getLanguage()==='en'?'Stop recording before changing instruments.':'録画を停止してから楽器を切り替えてください。';return;}
-  heldKeyboard.stopAll();setInstrument($('#playing-instrument').value);for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();syncInstrument();resetReadout();draw();
+  heldKeyboard.stopAll();setInstrument($('#playing-instrument').value);if(analyser){analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate,detectRange().minHz).fftSize;buffer=new Float32Array(analyser.fftSize);}for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();syncInstrument();resetReadout();draw();
 };
 $('#instrument-badge').onclick=()=>{if(!$('#app-settings').open)$('#open-settings').click();};
 $('#tuner-reference').onchange=()=>{const input=$('#tuner-reference'),n=Number(input.value);if(!input.value||!input.checkValidity()){input.reportValidity();input.value=tunerReference;return;}heldKeyboard.stopAll();tunerReference=n;put('vtm-tuner-reference',String(n));resetReadout();if(audio)drone.retune(audio);};
@@ -333,7 +333,7 @@ for(const id of ['mic-sensitivity','playback-volume']){
 }
 for(const b of document.querySelectorAll('[data-sensitivity]'))b.onclick=()=>{$('#mic-sensitivity').value=b.dataset.sensitivity;$('#mic-sensitivity').dispatchEvent(new Event('input',{bubbles:true}));};
 syncSensitivityPreset();
-$('#pitch-response').onchange=()=>{put('vtm-pitch-response',$('#pitch-response').value);if(analyser){analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate).fftSize;buffer=new Float32Array(analyser.fftSize);}lastAnalysis=0;displayMidi=null;};
+$('#pitch-response').onchange=()=>{put('vtm-pitch-response',$('#pitch-response').value);if(analyser){analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate,detectRange().minHz).fftSize;buffer=new Float32Array(analyser.fftSize);}lastAnalysis=0;displayMidi=null;};
 $('#echo-cancellation').onchange=()=>{put('vtm-echo-cancellation',String($('#echo-cancellation').checked));setLocalizedText($('#echo-status'),'次にマイクを開始すると設定を反映します。');};
 $('#test-volume').onclick=async()=>{try{await ensureAudio();const osc=audio.createOscillator(),g=audio.createGain();osc.frequency.value=440*2**((60-69)/12);g.gain.setValueAtTime(0,audio.currentTime);g.gain.linearRampToValueAtTime(.13,audio.currentTime+.02);g.gain.linearRampToValueAtTime(0,audio.currentTime+.8);osc.connect(g);g.connect(playbackBus);osc.start();osc.stop(audio.currentTime+.85);}catch{message('音を再生できませんでした。もう一度お試しください。');}};
 
@@ -676,7 +676,7 @@ async function startMic(automatic=false){
     try{await resumeMicrophoneAudio(ensureAudio,true,automatic?1500:4000);}
     catch(e){if(e.name!=='AudioGestureRequired')throw e;armAudioResume();message('画面を一度タップすると、マイクが動き始めます。',true);}
     source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();
-    analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate).fftSize;analyser.smoothingTimeConstant=0;
+    analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate,detectRange().minHz).fftSize;analyser.smoothingTimeConstant=0;
     source.connect(analyser);source.connect(recordMix);
     polyAnalyser=audio.createAnalyser();polyAnalyser.fftSize=16384;polyAnalyser.smoothingTimeConstant=0;polyDb=new Float32Array(polyAnalyser.frequencyBinCount);source.connect(polyAnalyser);polyReset();buffer=new Float32Array(analyser.fftSize);
     const track=stream.getAudioTracks()[0];
@@ -713,17 +713,19 @@ const slotSync=()=>{const p=!$('#promo').hidden;$('#ad-slot').hidden=!(ads||p);$
 const promo=setupPromo({root:$('#promo'),onChange:slotSync});
 $('#promo-sheet').hidden=!amazonActive();   // the Amazon associate notice, only needed once Amazon items are on
 $('#microphone').onclick=()=>{if(stream){userStopped=true;stopMic();message('マイクを停止しました。');}else{userStopped=false;void startMic();}};
+// ギター・ベースはE1（41 Hz）まで、声と管楽器は C2 から。上は C7 付近まで
+const detectRange=()=>getInstrument()==='guitar'?{minHz:38,maxHz:2100}:{minHz:60,maxHz:2100};
 function tick(now){
   if(!stream)return;
   polyUpdate(now);
-  const rc=responseConfig($('#pitch-response').value,audio.sampleRate);
+  const rc=responseConfig($('#pitch-response').value,audio.sampleRate,detectRange().minHz);
   if(now-lastAnalysis>=rc.interval){
     lastAnalysis=now;analyser.getFloatTimeDomainData(buffer);
     const reduced=new Float32Array(buffer.length/2);for(let i=0;i<reduced.length;i++)reduced[i]=(buffer[2*i]+buffer[2*i+1])/2;
     const floor=$('#noise-gate').checked?noiseFloor:0,threshold=Math.max(sensitivityThreshold($('#mic-sensitivity').value),floor),level=signalLevel(reduced);
     if(noiseSamples)noiseSamples.push(level.rms);
     $('#mic-level').value=inputMeterLevel(level.rms);
-    const hz=detectPitch(reduced,audio.sampleRate/2,threshold),raw=hz?frequencyToMidi(hz*(440/tunerReference)):null;
+    const hz=detectPitch(reduced,audio.sampleRate/2,threshold,detectRange()),raw=hz?frequencyToMidi(hz*(440/tunerReference)):null;
     setLocalizedText($('#mic-level-status'),inputStatus(level,threshold,hz,floor));
     displayMidi=smoothPitch(displayMidi,raw,rc.weight);
     const tunedMidi=Number.isFinite(displayMidi)?displayMidi-temperOffset(displayMidi)/100:displayMidi;
