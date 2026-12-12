@@ -391,3 +391,17 @@ dialog.guide::backdrop{background:#04080cb8}
 .guide-field select{width:100%;min-width:0;box-sizing:border-box;text-overflow:ellipsis}
 #guide-more{width:100%;box-sizing:border-box}
 body[data-help=off] dialog#guide .hint,dialog#guide .hint{display:block!important}
+
+.guide-fig{width:100%;height:auto;max-height:150px;color:var(--ink2)}
+.guide-actions{display:grid;gap:8px}
+.guide-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.guide-row>span:first-child{min-width:0}
+.guide-btns{display:flex;gap:8px}
+.guide-actions button,.guide-actions select{min-height:44px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--sunk);padding:0 14px}
+.guide-actions button.primary{background:var(--fill);color:var(--on-fill);border-color:var(--fill);font-weight:800}
+.guide-actions button[aria-pressed=true]:not(.primary){background:var(--fill);color:var(--on-fill);border-color:var(--fill);font-weight:800}
+.guide-actions button:disabled{opacity:.5}
+.guide-status{margin:0}
+/* 4ページ目: 上に寄せて、グラフの変化が見えるようにする */
+dialog.guide[data-dock=top]{margin:6px auto auto;max-height:min(58dvh,520px)}
+dialog.guide[data-dock=top]::backdrop{background:transparent}

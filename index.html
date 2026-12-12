@@ -94,6 +94,18 @@
   <div class="guide-body">
     <section class="guide-page" data-page="1">
       <h3>1. 画面の見方</h3>
+      <svg class="guide-fig" viewBox="0 0 320 120" role="img" aria-label="メーターの見方：左が低い、中央の緑がジャスト、右が高い">
+        <rect x="10" y="44" width="300" height="26" rx="13" fill="#6f8cff" fill-opacity=".28"/>
+        <rect x="160" y="44" width="150" height="26" rx="13" fill="#f0985f" fill-opacity=".28"/>
+        <rect x="140" y="44" width="40" height="26" fill="#3dbb8d" fill-opacity=".75"/>
+        <rect x="216" y="38" width="8" height="38" rx="4" fill="#f0985f"/>
+        <path d="M160 36l-7-11h14z M160 78l-7 11h14z" fill="#3dbb8d"/>
+        <text x="14" y="104" font-size="12" font-weight="700" fill="#6f8cff">♭ 低い</text>
+        <text x="160" y="108" font-size="12" font-weight="700" fill="#3dbb8d" text-anchor="middle">ジャスト</text>
+        <text x="306" y="104" font-size="12" font-weight="700" fill="#f0985f" text-anchor="end">高い ♯</text>
+        <text x="220" y="18" font-size="11" fill="currentColor" text-anchor="middle">いまの声（針）</text>
+        <path d="M220 22v10" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
       <ul>
         <li>真ん中の大きな文字が、いま出ている<b>音の名前</b>です。</li>
         <li>横のバーの針が、中央の<b>緑</b>に入ると、ジャスト（ぴったり）です。左は低く、右は高い音です。</li>
@@ -109,6 +121,10 @@
         <li>スピーカーから伴奏を流すときは、<b>イヤホン</b>を使うと、声が拾いやすくなります。</li>
         <li>止めたいときは、画面の一番下の「マイクを停止」を押します。</li>
       </ul>
+      <div class="guide-actions">
+        <div class="guide-row"><span>いまのマイク</span><button type="button" class="primary" data-click="#microphone" data-mirror>マイクを開始</button></div>
+        <p class="hint guide-status" data-text="#active-input"></p>
+      </div>
     </section>
     <section class="guide-page" data-page="3" hidden>
       <h3>3. 最初に決めておく設定</h3>
@@ -123,14 +139,18 @@
     </section>
     <section class="guide-page" data-page="4" hidden>
       <h3>4. 使いこなすコツ</h3>
-      <ul>
-        <li><b>グラフの高さ・幅</b>は、設定の「表示」で変えられます。</li>
-        <li>グラフの「追従：オン」のとき、声の高さに合わせて、グラフが動きます。</li>
-        <li>鍵盤をタップすると、その音が鳴ります。音を取る練習に使えます。</li>
-        <li>線が揺れすぎるときは、設定の「チューナーの反応」を、「標準」か「安定優先」にしてみてください。</li>
-        <li>反応しないときは、ブラウザのマイクの許可と、ほかのアプリがマイクを使っていないかを、確認してください。</li>
-      </ul>
-      <p class="hint">この画面は、右上の「？」から、いつでも開けます。</p>
+      <p class="hint">ボタンを押して、試せます。画面の下のグラフが変わります。</p>
+      <div class="guide-actions">
+        <div class="guide-row"><span>グラフの高さ</span><span class="guide-btns"><button type="button" data-click="#plot-shorter">↕− 低く</button><button type="button" data-click="#plot-taller">↕＋ 高く</button></span></div>
+        <div class="guide-row"><span>流れる速さ</span><span class="guide-btns"><button type="button" data-click="#plot-slower">遅く</button><button type="button" data-click="#plot-faster">速く</button></span></div>
+        <div class="guide-row"><span>声の高さに合わせて動く</span><button type="button" data-click="#plot-follow" data-mirror>追従：オン</button></div>
+        <p class="hint">「追従：オン」だと、声の高さに合わせて、グラフが上下に動きます。</p>
+        <div class="guide-row"><span>基準の音を鳴らす</span><button type="button" data-click="#drone-toggle" data-mirror>ドローンを鳴らす</button></div>
+        <p class="hint">続けて鳴る音です。声を合わせる練習に使えます。このガイドを閉じると止まります。</p>
+        <label class="guide-row"><span>線が揺れるとき</span><select data-proxy="#pitch-response"></select></label>
+        <p class="hint">「標準」か「安定優先」にすると、線が落ち着きます。</p>
+      </div>
+      <p class="hint">反応しないときは、ブラウザのマイクの許可と、ほかのアプリがマイクを使っていないかを、確認してください。この画面は、右上の「？」から、いつでも開けます。</p>
     </section>
   </div>
   <div class="guide-nav"><button type="button" id="guide-prev">戻る</button><span class="guide-dots" aria-hidden="true"></span><button type="button" id="guide-next" class="primary">次へ</button></div>
