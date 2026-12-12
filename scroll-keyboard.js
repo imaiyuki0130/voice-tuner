@@ -7,7 +7,10 @@ export function setupScrollKeyboard({held,styleKey,noteName}){
  const controls=document.createElement('div');controls.className='keyboard-local-controls';controls.dataset.i18nSkip='';
  const toneLabel=document.createElement('label'),toneText=document.createElement('span'),tone=document.createElement('select');tone.id='keyboard-local-tone';toneLabel.append(toneText,tone);
  const layoutLabel=document.createElement('label'),layoutText=document.createElement('span'),layout=document.createElement('select');layout.id='keyboard-layout';layoutLabel.append(layoutText,layout);
- controls.append(toneLabel,octave.closest('label'),layoutLabel);host.before(controls);document.querySelector('.keyboard-panel .panel-heading').remove();
+ const holdBtn=document.createElement('button');holdBtn.type='button';holdBtn.id='kb-hold';holdBtn.className='kb-hold';holdBtn.setAttribute('aria-pressed','false');
+ const muteBtn=document.createElement('button');muteBtn.type='button';muteBtn.id='kb-mute';muteBtn.className='kb-hold';
+ holdBtn.onclick=()=>document.querySelector('#pitch-hold')?.click();muteBtn.onclick=()=>held.stopAll();
+ controls.append(toneLabel,octave.closest('label'),layoutLabel,holdBtn,muteBtn);host.before(controls);document.querySelector('.keyboard-panel .panel-heading').remove();
  const hint=document.createElement('p');hint.className='keyboard-scroll-hint';hint.dataset.i18nSkip='';host.before(hint);
  let rows='1';try{if(appStorage.getItem('vtm-keyboard-rows')==='2')rows='2';}catch{}
  host.classList.add('scroll-keyboard');
@@ -24,7 +27,7 @@ export function setupScrollKeyboard({held,styleKey,noteName}){
    let whites=0;
    for(let midi=low;midi<=high;midi++){
     const black=[1,3,6,8,10].includes(midi%12),key=document.createElement('button');key.type='button';key.className=`key ${black?'black':'white'}`;key.dataset.midi=midi;key.textContent=noteName(concertMidi(midi));key.setAttribute('aria-label',noteName(concertMidi(midi)));
-    key.style.left=(black?whites*54-17:whites++*54)+'px';held.bind(key,concertMidi(midi),{scrollable:true});styleKey(key,concertMidi(midi));board.append(key);
+    key.style.left=(black?whites*54-17:whites++*54)+'px';held.bind(key,concertMidi(midi),{scrollable:true,latch:true});styleKey(key,concertMidi(midi));board.append(key);
    }
    board.style.width=whites*54+'px';viewport.addEventListener('scroll',()=>{for(const key of board.children)held.releaseButton(key);},{passive:true});
   }

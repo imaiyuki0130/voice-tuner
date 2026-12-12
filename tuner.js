@@ -171,7 +171,7 @@ holdControls.innerHTML='<button type="button" id="pitch-hold" aria-pressed="fals
 $('.graph-wrap').insertBefore(holdControls,$('.gesture-tip'));
 $('#pitch-instrument').replaceChildren(...Object.entries(instruments).map(([id,p])=>localizedOption(p.label,id)));$('#pitch-instrument').value=keyboardInstrument;
 $('#pitch-instrument').onchange=()=>{$('#keyboard-instrument').value=$('#pitch-instrument').value;$('#keyboard-instrument').dispatchEvent(new Event('change'));};
-function syncPitchHold(){const en=getLanguage()==='en';$('#pitch-tone-label').textContent=en?'Tone':'音色';$('#pitch-hold').textContent=en?'Hold tone'+(pitchHold?' · On':' · Off'):'音を保持'+(pitchHold?'：オン':'：オフ');$('#pitch-hold').setAttribute('aria-pressed',String(pitchHold));$('#pitch-mute').textContent=en?'■ Mute':'■ 消音';$('#pitch-hold-help').hidden=!pitchHold;$('#pitch-hold-help').textContent=en?'Tap another key to change notes; tap the same key to stop. For a continuous tone, choose sine or organ. Piano and plucked sounds fade naturally.':'別の鍵盤で切り替え、同じ鍵盤でもう一度押すと停止。長く鳴らすにはサイン波・オルガンがおすすめ。ピアノなどは自然に減衰します。';}
+function syncPitchHold(){const en=getLanguage()==='en';$('#pitch-tone-label').textContent=en?'Tone':'音色';$('#pitch-hold').textContent=en?'Hold tone'+(pitchHold?' · On':' · Off'):'音を保持'+(pitchHold?'：オン':'：オフ');$('#pitch-hold').setAttribute('aria-pressed',String(pitchHold));{const kh=$('#kb-hold'),km=$('#kb-mute');if(kh){kh.textContent=$('#pitch-hold').textContent;kh.setAttribute('aria-pressed',String(pitchHold));}if(km)km.textContent=$('#pitch-mute').textContent;}$('#pitch-mute').textContent=en?'■ Mute':'■ 消音';$('#pitch-hold-help').hidden=!pitchHold;$('#pitch-hold-help').textContent=en?'Tap another key to change notes; tap the same key to stop. For a continuous tone, choose sine or organ. Piano and plucked sounds fade naturally.':'別の鍵盤で切り替え、同じ鍵盤でもう一度押すと停止。長く鳴らすにはサイン波・オルガンがおすすめ。ピアノなどは自然に減衰します。';}
 $('#pitch-hold').onclick=()=>{heldKeyboard.stopAll();pitchHold=!pitchHold;syncPitchHold();};
 $('#pitch-mute').onclick=()=>heldKeyboard.stopAll();
 
@@ -229,6 +229,9 @@ $('#pitch-height').oninput=()=>setPitchHeight(Number($('#pitch-height').value));
 $('#height-down').onclick=()=>setPitchHeight(Number($('#pitch-height').value)-5);
 $('#height-up').onclick=()=>setPitchHeight(Number($('#pitch-height').value)+5);
 {const f=get('vtm-follow-mode');if(['center','edge'].includes(f))$('#follow-mode').value=f;}
+let followOn=get('vtm-follow-on')!=='false';
+function syncFollowBtn(){const b=$('#plot-follow');setLocalizedText(b,followOn?'追従：オン':'追従：オフ');b.setAttribute('aria-pressed',String(followOn));}
+$('#plot-follow').onclick=()=>{followOn=!followOn;put('vtm-follow-on',String(followOn));syncFollowBtn();draw();};syncFollowBtn();
 $('#follow-mode').onchange=()=>put('vtm-follow-mode',$('#follow-mode').value);
 $('#hit-band').onchange=()=>{put('vtm-hit-band',String($('#hit-band').checked));draw();};
 {const apply=()=>{document.documentElement.style.setProperty('--note-scale',$('#note-size').value);document.documentElement.style.setProperty('--meter-scale',$('#meter-size').value);requestAnimationFrame(()=>{drawMeter();resizePitchPlot();});};
@@ -419,7 +422,8 @@ function draw(target=null){
   if(target){ctx.fillStyle=dark?'#090c10':'#fafbf7';ctx.fillRect(0,0,w,h);}
   const viewTime=performance.now();
   if(!target){
-    if($('#range').value==='auto')viewCenter=pitchFollower.update(viewCenter,displayMidi,(viewTime-lastViewTime)/1000,Number($('#pitch-span').value),$('#follow-mode').value);
+    if($('#range').value==='auto'&&!followOn)pitchFollower.reset();
+    else if($('#range').value==='auto')viewCenter=pitchFollower.update(viewCenter,displayMidi,(viewTime-lastViewTime)/1000,Number($('#pitch-span').value),$('#follow-mode').value);
     else{viewCenter=Number($('#range').value)+3.5;pitchFollower.reset();}
     lastViewTime=viewTime;
   }
