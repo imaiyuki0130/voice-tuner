@@ -24,26 +24,31 @@ export const amazonActive=()=>!!AMAZON_TAG;
 const pool=()=>PROMOS.filter(p=>p.type==='own'||amazonActive());
 function pick(){const list=pool(),total=list.reduce((a,p)=>a+p.weight,0);let r=Math.random()*total;for(const p of list){r-=p.weight;if(r<0)return p;}return list[0];}
 
-export function setupPromo({root,onChange}){
+export function setupPromo({root,onChange,delayMs=30000}){
   const enabled=()=>get('vtm-promo')!=='false';
   function hide(){root.hidden=true;root.replaceChildren();onChange?.();}
   function show(p){
     root.replaceChildren();
+    const a=document.createElement('a');a.className='promo-body';a.href=p.url();a.target='_blank';a.rel='noopener sponsored';a.dataset.promo=p.id;
     const tag=document.createElement('span');tag.className='promo-tag';tag.textContent=p.label;
-    const text=document.createElement('div');text.className='promo-text';const t=document.createElement('strong');t.textContent=p.title;const s=document.createElement('span');s.textContent=p.text;text.append(t,s);
-    const a=document.createElement('a');a.className='promo-cta';a.href=p.url();a.target='_blank';a.rel='noopener sponsored';a.textContent=p.cta+' ›';a.dataset.promo=p.id;
+    const text=document.createElement('span');text.className='promo-text';
+    const t=document.createElement('strong');t.textContent=`${p.title} ›`;const s=document.createElement('span');s.textContent=p.text;text.append(t,s);
+    a.append(tag,text);
     const x=document.createElement('button');x.type='button';x.className='promo-x';x.setAttribute('aria-label','閉じる');x.textContent='×';
     x.onclick=()=>{put('vtm-promo-off-until',String(Date.now()+7*DAY));hide();};
-    const body=document.createElement('div');body.className='promo-body';body.append(tag,text,a);root.append(body,x);root.dataset.kind=p.type;root.hidden=false;onChange?.();
+    root.append(a,x);root.dataset.kind=p.type;root.hidden=false;onChange?.();
   }
+  // at most once a day, never within a week of the user closing it; stays until closed or the app is left
+  function maybeShow(){
+    if(!root.hidden||!enabled()||getLanguage()!=='ja')return;
+    if(Date.now()<Number(get('vtm-promo-off-until')||0))return;
+    if(get('vtm-promo-day')===today())return;
+    put('vtm-promo-day',today());show(pick());
+  }
+  // many people never stop the microphone and just leave the app, so also show it after a short time of use
+  let timer=setTimeout(function wait(){if(document.hidden){timer=setTimeout(wait,5000);return;}maybeShow();},delayMs);
   return {
-    // call after the user stops the microphone: at most once a day, never within a week of closing the card
-    onMicStopped(){
-      if(!enabled()||getLanguage()!=='ja')return;
-      if(Date.now()<Number(get('vtm-promo-off-until')||0))return;
-      if(get('vtm-promo-day')===today())return;
-      put('vtm-promo-day',today());show(pick());
-    },
+    onMicStopped:maybeShow,
     hide,
     isEnabled:enabled,
     setEnabled(v){put('vtm-promo',String(!!v));if(!v)hide();}

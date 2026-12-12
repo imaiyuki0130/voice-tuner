@@ -320,7 +320,7 @@ for(const k of ['normal','match']){
 $('#pitch-color-reset').onclick=()=>{$('#pitch-color').value='standard';applyPlotAppearance(true);draw();};
 $('#skin').onchange=()=>{const v=$('#skin').value==='atelier'?'atelier':'studio';root.dataset.skin=v;put('cantabile-skin',v);try{localStorage.setItem('cantabile-skin',v);}catch{}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='studio'?'#0c1118':'#e8eeea';applyPlotAppearance();draw();};
-$('#ads-demo').onchange=()=>{ads=$('#ads-demo').checked;put('vtm-ads-demo',String(ads));$('#ad-slot').hidden=!ads;};
+$('#ads-demo').onchange=()=>{ads=$('#ads-demo').checked;put('vtm-ads-demo',String(ads));slotSync();};
 
 /* ---------- microphone settings ---------- */
 function syncSensitivityPreset(){const p=sensitivityPreset($('#mic-sensitivity').value);for(const b of document.querySelectorAll('[data-sensitivity]'))b.setAttribute('aria-pressed',String(Number(b.dataset.sensitivity)===p));setLocalizedText($('#sensitivity-preset-status'),p===null?'カスタム：スライダーで微調整中':'スライダーでさらに微調整できます。');}
@@ -702,7 +702,8 @@ function stopMic(){
   lockInputSelection();lastHeard=0;resetReadout();draw();
 }
 let userStopped=false;
-const promo=setupPromo({root:$('#promo')});
+const slotSync=()=>{const p=!$('#promo').hidden;$('#ad-slot').hidden=!(ads||p);$('.ad-box').hidden=p||!ads;};
+const promo=setupPromo({root:$('#promo'),onChange:slotSync});
 {const el=$('#promo-on');el.checked=promo.isEnabled();el.onchange=()=>promo.setEnabled(el.checked);$('#promo-amazon-note').hidden=!amazonActive();}
 $('#microphone').onclick=()=>{if(stream){userStopped=true;stopMic();message('マイクを停止しました。');promo.onMicStopped();}else{userStopped=false;promo.hide();void startMic();}};
 function tick(now){
