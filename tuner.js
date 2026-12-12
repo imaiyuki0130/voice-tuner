@@ -12,6 +12,7 @@ import {setupScrollKeyboard} from './scroll-keyboard.js';
 import {keyAppearance} from './key-colors.js';
 import {writtenMidi,concertMidi,isTrumpet,getInstrument,setInstrument,instrumentModes,instrumentShort,noteName as displayNoteName,noteNameFull as displayNoteNameFull,setAccidentals,useFlats,spellWritten} from './instrument-display.js';
 import {createStaff} from './staff.js';
+import {setupPromo,amazonActive} from './promo.js';
 import {offsetCents} from './temperament.js';
 import {createDrone} from './drone.js';
 import {createMetronome,createTapTempo} from './metronome.js';
@@ -701,7 +702,9 @@ function stopMic(){
   lockInputSelection();lastHeard=0;resetReadout();draw();
 }
 let userStopped=false;
-$('#microphone').onclick=()=>{if(stream){userStopped=true;stopMic();message('マイクを停止しました。');}else{userStopped=false;void startMic();}};
+const promo=setupPromo({root:$('#promo')});
+{const el=$('#promo-on');el.checked=promo.isEnabled();el.onchange=()=>promo.setEnabled(el.checked);$('#promo-amazon-note').hidden=!amazonActive();}
+$('#microphone').onclick=()=>{if(stream){userStopped=true;stopMic();message('マイクを停止しました。');promo.onMicStopped();}else{userStopped=false;promo.hide();void startMic();}};
 function tick(now){
   if(!stream)return;
   polyUpdate(now);
