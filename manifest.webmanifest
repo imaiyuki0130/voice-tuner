@@ -1,7 +1,7 @@
 {
  "id": "./",
- "name": "Voice Tuner",
- "short_name": "Tuner",
+ "name": "Now Pitch Graph Tuner",
+ "short_name": "Now PGT",
  "lang": "ja",
  "start_url": "./",
  "scope": "./",

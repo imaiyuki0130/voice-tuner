@@ -763,7 +763,7 @@ sessionRecorder=createSessionRecorder({startMic,getAudio:()=>recordMix.stream,re
 /* ---------- start ---------- */
 new ResizeObserver(()=>draw()).observe($('#pitch'));
 window.addEventListener('resize',resizePitchPlot);
-document.addEventListener('vtm-language-change',()=>{if($('#poly-ring').firstChild)ringBuild();syncPitchHold();syncInstrument();document.title=getLanguage()==='en'?'Voice Tuner':'Voice Tuner';draw();});
+document.addEventListener('vtm-language-change',()=>{if($('#poly-ring').firstChild)ringBuild();syncPitchHold();syncInstrument();document.title=getLanguage()==='en'?'Now Pitch Graph Tuner':'Now Pitch Graph Tuner';draw();});
 syncPitchHold();syncInstrument();applyPlotAppearance();
 initLanguage();
 setLocalizedText($('#offset'),`基準 A4 = ${tunerReference} Hz（実音）`);

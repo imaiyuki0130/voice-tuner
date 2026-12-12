@@ -380,5 +380,5 @@ export const english = {
 "ト音記号・下に8（テノール・男声）": "Treble clef, 8 below (tenor / male voice)",
 "ヘ音記号": "Bass clef",
 "広告について": "About ads",
-"Amazonのアソシエイトとして、Voice Tunerは適格販売により収入を得ています。": "As an Amazon Associate, Voice Tuner earns from qualifying purchases."
+"Amazonのアソシエイトとして、Now Pitch Graph Tunerは適格販売により収入を得ています。": "As an Amazon Associate, Now Pitch Graph Tuner earns from qualifying purchases."
 };

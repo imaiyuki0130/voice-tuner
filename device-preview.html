@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voice Tuner 端末表示の確認</title>
+<title>Now Pitch Graph Tuner 端末表示の確認</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:#1a1f26;color:#e7efed;font-family:"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;display:flex;flex-direction:column}
@@ -30,7 +30,7 @@ code{color:#b7c6c3}
   <button id="rotate" type="button">縦／横を切り替え</button>
   <button id="reload" type="button">再読み込み</button>
 </header>
-<main><div class="stage" id="stage"><div class="frame" id="frame"><iframe id="view" src="index.html" allow="microphone; autoplay; fullscreen; wake-lock" title="Voice Tuner"></iframe></div></div></main>
+<main><div class="stage" id="stage"><div class="frame" id="frame"><iframe id="view" src="index.html" allow="microphone; autoplay; fullscreen; wake-lock" title="Now Pitch Graph Tuner"></iframe></div></div></main>
 <p class="note">実際の端末の画面幅（CSSピクセル）で表示します。画面に収まらないときは自動で縮小します。マイクを使う確認は、このページをHTTPSで開いたときに、枠の中の「マイクを開始」からできます。実機でのタッチ操作・消音スイッチ・画面の回転の確認は、実際の端末でも行ってください。</p>
 <script>
 const DEVICES=[
