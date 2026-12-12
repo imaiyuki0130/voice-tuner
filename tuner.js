@@ -34,7 +34,7 @@ const pitchFollower=createPitchFollower();
 let noteLanguage='en';{const v=get('cantabile-note-language');if(['en','ja','de','it'].includes(v))noteLanguage=v;}
 const noteName=midi=>displayNoteName(midi,noteLanguage);
 let tunerReference=440;{const n=Number(get('vtm-tuner-reference'));if(n>=400&&n<=480)tunerReference=n;}
-let keyboardInstrument='sine';{const v=get('vtm-keyboard-instrument');if(Object.hasOwn(instruments,v))keyboardInstrument=v;}
+let keyboardInstrument='sine';{const v=get('vtm-keyboard-instrument');if(Object.hasOwn(instruments,v))keyboardInstrument=v;else if(matchMedia('(pointer:coarse)').matches)keyboardInstrument='loud';}   // phones/tablets: a bright tone is audible on small speakers
 let keyboardColors=false,blackKeyStyle='band';
 try{const saved=JSON.parse(get('vtm-keyboard-colors','null'));keyboardColors=saved?.enabled===true;if(['band','plain'].includes(saved?.blackStyle))blackKeyStyle=saved.blackStyle;}catch{}
 let plotZoom=clampZoom(get('vtm-plot-zoom',1));

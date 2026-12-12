@@ -7,6 +7,7 @@ export const instruments={
   violin:{label:'バイオリン',partials:[1,.65,.5,.35,.28,.21,.16,.12,.09,.07],attack:.11,decay:.2,hold:.8,release:.1},
   xylophone:{label:'木琴',partials:[1,.04,.02,.5,.01,.02,.01,.03,.01,.18],attack:.003,decay:.32,hold:.12,release:.055},
   bell:{label:'ベル',partials:[1,.03,.65,.02,.36,.01,.18,.01,.08],attack:.004,decay:1.6,hold:.18,release:.16},
+  loud:{label:'スマホ向け（大きめ・響く音）',partials:[1,0,.333,0,.2,0,.143,0,.111,0,.091,0,.077,0,.067],attack:.012,decay:.04,hold:1,release:.06},
   organ:{label:'オルガン',partials:[1,.65,.35,.45,.08,.12,.03,.2],attack:.025,decay:.05,hold:1,release:.08}
 };
 export function startKeyboardVoice(audio,output,midi,instrument='piano',{natural=false,onEnded=()=>{}}={}){

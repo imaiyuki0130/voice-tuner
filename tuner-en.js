@@ -316,6 +316,7 @@ export const english = {
 "音を探しています": "Listening for a note",
 "チューナーを表示してから録画してください。": "Show the tuner before recording.",
 "保存": "Save",
+"スマホ向け（大きめ・響く音）": "Phone-friendly (loud, bright)",
 "追従：オン": "Follow: On",
 "追従：オフ": "Follow: Off",
 "▶ 音階": "▶ Scale",
