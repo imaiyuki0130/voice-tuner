@@ -23,8 +23,8 @@ const pool=()=>PROMOS.filter(p=>p.type==='own'||amazonActive());
 // weighted random, never the one that is showing / was shown last
 function pick(avoid){const all=pool(),list=all.length>1?all.filter(p=>p.id!==avoid):all,total=list.reduce((a,p)=>a+p.weight,0);let r=Math.random()*total;for(const p of list){r-=p.weight;if(r<0)return p;}return list[0];}
 
-const ROTATE_MS=10*60*1000;
-// Always shown: a different one at every launch, and changing every 10 minutes while the app stays open.
+const ROTATE_MS=60*1000;
+// Always shown: a different one at every launch, and changing every 60 seconds while the app stays open.
 export function setupPromo({root,onChange,rotateMs=ROTATE_MS}){
   let current=null,changedAt=0;
   function show(p){
@@ -39,6 +39,6 @@ export function setupPromo({root,onChange,rotateMs=ROTATE_MS}){
   const next=()=>{if(getLanguage()!=='ja'){root.hidden=true;onChange?.();return;}show(pick(current||get('vtm-promo-last')));};
   next();
   const check=()=>{if(!document.hidden&&Date.now()-changedAt>=rotateMs)next();};
-  setInterval(check,30000);document.addEventListener('visibilitychange',check);
+  setInterval(check,5000);document.addEventListener('visibilitychange',check);
   return {next};
 }
