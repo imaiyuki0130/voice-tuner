@@ -285,3 +285,9 @@ body[data-help=off] .reading:has(#note[data-idle]) #frequency{visibility:hidden}
 body[data-help=off] .readout:has(#note[data-idle]) #verdict{visibility:hidden}
 body[data-help=off] .session-recording>p:not(#session-status){display:none}
 body[data-help=off] #session-status:not([data-custom="1"]){display:none}
+
+/* note name centred on the screen, with the Hz / cents line centred under it */
+body[data-reading-align=center] .reading{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+body[data-reading-align=center] #note{width:auto;min-width:2.2em;text-align:center}
+body[data-reading-align=center] .note-meta{display:grid;justify-items:center;gap:1px;padding-bottom:0}
+body[data-reading-align=center] .note-meta span{overflow:visible;text-overflow:clip}
