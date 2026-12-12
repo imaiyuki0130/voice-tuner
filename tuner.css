@@ -361,3 +361,33 @@ body[data-dual=on] #note{min-width:4.6em}
 .promo-tag.on-img{position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,.55);border-color:transparent;color:#fff}
 .promo[data-img=on] .promo-body{display:block;width:100%}
 .promo[data-kind=display] .promo-body{cursor:default}
+
+/* 使い方ガイド */
+.top-actions{display:flex;align-items:center;gap:2px}
+dialog.guide{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);flex-direction:column;overflow:hidden;margin:auto}
+dialog.guide[open]{display:flex}
+dialog.guide::backdrop{background:#04080cb8}
+.guide-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.guide-top h2{margin:0;font-size:17px}
+.guide-body{flex:1;min-height:0;overflow:auto;padding:16px 18px;display:grid;gap:12px;align-content:start}
+.guide-page h3{margin:0 0 10px;font-size:16px}
+.guide-page[hidden]{display:none}
+.guide-page{display:grid;gap:12px}
+.guide-page ul{margin:0;padding-left:1.2em;display:grid;gap:10px;line-height:1.7;font-size:15px}
+.guide-field{display:grid;gap:6px;font-size:14px;font-weight:600}
+.guide-field select{min-height:44px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--sunk);padding:0 10px}
+.guide-field .hint,.guide-check .hint{font-weight:400}
+.guide-check{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;font-size:14px;line-height:1.6}
+.guide-check input{margin-top:5px}
+.guide-check .hint{grid-column:2}
+.guide-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+.guide-nav button,#guide-more,#guide-close{min-height:44px;border-radius:var(--r-s);border:1px solid var(--line2);background:var(--sunk);padding:0 18px}
+.guide-nav button[hidden]{visibility:hidden;display:inline-block}
+.guide-nav .primary{background:var(--fill);color:var(--on-fill);border-color:var(--fill);font-weight:800}
+.guide-dots{display:flex;gap:8px}
+.guide-dots i{width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.guide-dots i.on{background:var(--fill)}
+.guide-body{overflow-x:hidden}.guide-page,.guide-field,.guide-check{min-width:0}
+.guide-field select{width:100%;min-width:0;box-sizing:border-box;text-overflow:ellipsis}
+#guide-more{width:100%;box-sizing:border-box}
+body[data-help=off] dialog#guide .hint,dialog#guide .hint{display:block!important}

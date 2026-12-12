@@ -21,7 +21,8 @@
 <body data-mode="free" data-help="off" data-reading-align="center">
 <header class="top">
   <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="app-name" data-i18n-skip>Now Pitch Graph Tuner</span></div>
-  <button id="open-settings" class="icon-btn" type="button" aria-label="設定を開く" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <div class="top-actions"><button id="open-guide" class="icon-btn" type="button" aria-label="使い方ガイドを開く" aria-haspopup="dialog" hidden data-i18n-skip><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9M12 16.6v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button id="open-settings" class="icon-btn" type="button" aria-label="設定を開く" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 </header>
 
 <main class="stage">
@@ -87,6 +88,52 @@
   <div class="ad-box"><span class="ad-tag">広告</span><span>ここにバナー広告が入ります（試作）</span></div>
   <div id="promo" class="promo" hidden data-i18n-skip aria-label="運営者からのおすすめ"></div>
 </aside>
+
+<dialog id="guide" class="guide" aria-labelledby="guide-title" data-i18n-skip>
+  <div class="guide-top"><h2 id="guide-title">使い方ガイド</h2><button type="button" id="guide-close">閉じる</button></div>
+  <div class="guide-body">
+    <section class="guide-page" data-page="1">
+      <h3>1. 画面の見方</h3>
+      <ul>
+        <li>真ん中の大きな文字が、いま出ている<b>音の名前</b>です。</li>
+        <li>横のバーの針が、中央の<b>緑</b>に入ると、ジャスト（ぴったり）です。左は低く、右は高い音です。</li>
+        <li>バーの下に、「少し下げて」など、<b>直す方向</b>が出ます。</li>
+        <li>下のグラフは、声の高さの動きを<b>線</b>で残します。歌い方のクセを、目で確かめられます。</li>
+      </ul>
+    </section>
+    <section class="guide-page" data-page="2" hidden>
+      <h3>2. マイクについて</h3>
+      <ul>
+        <li>アプリを開くと、マイクが<b>自動でオン</b>になります。初回は、ブラウザの確認が出るので、「許可」を押してください。</li>
+        <li>声は、端末の中で解析しています。</li>
+        <li>スピーカーから伴奏を流すときは、<b>イヤホン</b>を使うと、声が拾いやすくなります。</li>
+        <li>止めたいときは、画面の一番下の「マイクを停止」を押します。</li>
+      </ul>
+    </section>
+    <section class="guide-page" data-page="3" hidden>
+      <h3>3. 最初に決めておく設定</h3>
+      <p class="hint">ここで変えた内容は、そのまま保存されます。あとから、右上の設定でも変えられます。</p>
+      <label class="guide-field">楽器モード<select data-proxy="#playing-instrument"></select><span class="hint">歌う人は、そのままで大丈夫です。トランペットなどの移調楽器のときだけ、変えてください。</span></label>
+      <label class="guide-field">♯と♭の書き方<select data-proxy="#accidental"></select><span class="hint">標準は♯です。♭が見やすい人は、切り替えてください。</span></label>
+      <label class="guide-check"><input type="checkbox" data-proxy="#accidental-key">キーに合わせて、♯と♭を自動で選ぶ</label>
+      <label class="guide-check"><input type="checkbox" data-proxy="#key-assist">歌っている音から、曲のキーを推定して表示する<span class="hint">キーに合う音が、鍵盤に印で出ます。</span></label>
+      <label class="guide-field">スキン（見た目）<select data-proxy="#skin"></select></label>
+      <button type="button" id="guide-more">ほかの設定を開く</button>
+    </section>
+    <section class="guide-page" data-page="4" hidden>
+      <h3>4. 使いこなすコツ</h3>
+      <ul>
+        <li><b>グラフの高さ・幅</b>は、設定の「表示」で変えられます。</li>
+        <li>グラフの「追従：オン」のとき、声の高さに合わせて、グラフが動きます。</li>
+        <li>鍵盤をタップすると、その音が鳴ります。音を取る練習に使えます。</li>
+        <li>線が揺れすぎるときは、設定の「チューナーの反応」を、「標準」か「安定優先」にしてみてください。</li>
+        <li>反応しないときは、ブラウザのマイクの許可と、ほかのアプリがマイクを使っていないかを、確認してください。</li>
+      </ul>
+      <p class="hint">この画面は、右上の「？」から、いつでも開けます。</p>
+    </section>
+  </div>
+  <div class="guide-nav"><button type="button" id="guide-prev">戻る</button><span class="guide-dots" aria-hidden="true"></span><button type="button" id="guide-next" class="primary">次へ</button></div>
+</dialog>
 
 <dialog id="app-settings" aria-labelledby="settings-title">
   <div class="settings-top"><h2 id="settings-title">設定</h2><button type="button" id="settings-close" autofocus>閉じる</button></div>

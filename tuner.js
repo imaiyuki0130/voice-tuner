@@ -22,6 +22,7 @@ import {createKeyFinder,keyName,relativeKey,scaleOf,parseKey,keyId,TONIC_NAMES} 
 import {clampZoom,zoomedSpan,bindPlotZoom} from './plot-zoom.js';
 import {createSessionRecorder} from './session-recorder.js';
 import {drawTunerMeter} from './tuner-meter.js';
+import {setupGuide} from './guide.js';
 
 const $=s=>document.querySelector(s);
 const get=(k,d=null)=>{try{const v=appStorage.getItem(k);return v===null?d:v;}catch{return d;}};
@@ -759,6 +760,8 @@ sessionRecorder=createSessionRecorder({startMic,getAudio:()=>recordMix.stream,re
   dialog.addEventListener('close',()=>{heldKeyboard.stopAll();document.body.classList.remove('settings-open');setTimeout(()=>{resizePitchPlot();draw();},60);});
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 }
+
+setupGuide({openSettings:()=>$('#open-settings').click()});
 
 /* ---------- start ---------- */
 new ResizeObserver(()=>draw()).observe($('#pitch'));
