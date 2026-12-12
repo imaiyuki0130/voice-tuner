@@ -277,3 +277,11 @@ dialog#app-settings::backdrop{background:transparent}
 .key-row{display:grid;gap:4px}.key-pick{display:flex;gap:8px}.key-pick select{flex:1 1 auto;min-width:0}.key-pick button{flex:none;padding:0 16px;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--sunk);color:var(--ink);font-weight:700}
 .keyboard-local-controls{align-items:end}.kb-hold{padding:0 14px;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--sunk);color:var(--ink);white-space:nowrap}.kb-hold[aria-pressed=true]{background:var(--fill);color:var(--on-fill);border-color:var(--fill);font-weight:800}
 #plot-follow[aria-pressed=true]{background:var(--fill);color:var(--on-fill);border-color:var(--fill);font-weight:800}
+
+/* simple mode: explanatory text is hidden unless "説明文・ヒントを表示する" is on */
+body[data-help=off] :is(.hint,.gesture-tip,.keyboard-scroll-hint,#pitch-hold-help,.eyebrow){display:none!important}
+body[data-help=off] #message[data-kind=info]{display:none}
+body[data-help=off] .reading:has(#note[data-idle]) #frequency{visibility:hidden}
+body[data-help=off] .readout:has(#note[data-idle]) #verdict{visibility:hidden}
+body[data-help=off] .session-recording>p:not(#session-status){display:none}
+body[data-help=off] #session-status:not([data-custom="1"]){display:none}

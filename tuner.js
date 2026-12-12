@@ -23,7 +23,7 @@ import {drawTunerMeter} from './tuner-meter.js';
 const $=s=>document.querySelector(s);
 const get=(k,d=null)=>{try{const v=appStorage.getItem(k);return v===null?d:v;}catch{return d;}};
 const put=(k,v)=>{try{appStorage.setItem(k,String(v));}catch{}};
-const message=t=>setLocalizedText($('#message'),t);
+const message=(t,error=false)=>{setLocalizedText($('#message'),t);$('#message').dataset.kind=error?'error':'info';};
 const root=document.documentElement;
 
 /* ---------- state ---------- */
@@ -105,7 +105,7 @@ let scalePlay=null;
 async function toggleScale(){
   if(scalePlay){scalePlay.cancel();return;}
   const k=activeKey();if(!k)return;
-  try{await ensureAudio();}catch{message('音を開始できませんでした。もう一度お試しください。');return;}
+  try{await ensureAudio();}catch{message('音を開始できませんでした。もう一度お試しください。',true);return;}
   const steps=k.mode==='maj'?[0,2,4,5,7,9,11,12]:[0,2,3,5,7,8,10,12];
   const root=57+(((k.tonic-57)%12)+12)%12,seq=[...steps,...steps.slice(0,-1).reverse()].map(n=>root+n),shift=12*Math.log2(tunerReference/440);
   let voice=null,timer=0,i=0;const btn=$('#scale-play');setLocalizedText(btn,'■ 止める');
@@ -154,13 +154,13 @@ function styleKey(button,midi){const a=keyAppearance(writtenMidi(midi),keyboardC
 // iOS Safari: lets sound play even with the silent switch on, and allows the mic and sound together
 let micStarting=false;
 function setAudioSession(){try{if(navigator.audioSession)navigator.audioSession.type=(stream||micStarting)?'play-and-record':'playback';}catch{}}
-function onAudioState(){if(audio.state==='running')return;if(stream)message('電話などで音声が中断されました。「マイクを停止」を押してから、もう一度マイクを開始してください。');}
+function onAudioState(){if(audio.state==='running')return;if(stream)message('電話などで音声が中断されました。「マイクを停止」を押してから、もう一度マイクを開始してください。',true);}
 async function ensureAudio(){
   setAudioSession();
   if(!audio){audio=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});recordMix=audio.createMediaStreamDestination();playbackBus=createPlaybackBus(audio,recordMix,$('#playback-volume').value);audio.addEventListener('statechange',onAudioState);}
   if(audio.state!=='running')await audio.resume();return audio;
 }
-const heldKeyboard=createHeldKeyboard({ensureAudio,getOutput:()=>playbackBus,getInstrument:()=>keyboardInstrument,getReference:()=>tunerReference,getLatch:()=>pitchHold,canPlay:()=>true,onError:()=>message('鍵盤の音を開始できませんでした。もう一度お試しください。')});
+const heldKeyboard=createHeldKeyboard({ensureAudio,getOutput:()=>playbackBus,getInstrument:()=>keyboardInstrument,getReference:()=>tunerReference,getLatch:()=>pitchHold,canPlay:()=>true,onError:()=>message('鍵盤の音を開始できませんでした。もう一度お試しください。',true)});
 $('#keyboard-instrument').replaceChildren(...Object.entries(instruments).map(([id,p])=>localizedOption(p.label,id)));$('#keyboard-instrument').value=keyboardInstrument;
 $('#keyboard-instrument').onchange=()=>{heldKeyboard.stopAll();keyboardInstrument=$('#keyboard-instrument').value;$('#pitch-instrument').value=keyboardInstrument;put('vtm-keyboard-instrument',keyboardInstrument);};
 $('#keyboard-stop').onclick=()=>heldKeyboard.stopAll();
@@ -245,6 +245,7 @@ let meterStyle='note',streamSpan=7,meterRange=50;
     const v=get(key);if(v&&[...$('#'+id).options].some(o=>o.value===v))$('#'+id).value=v;set(Number($('#'+id).value));
     $('#'+id).onchange=()=>{put(key,$('#'+id).value);set(Number($('#'+id).value));drawMeter();};}
   sync();$('#meter-style').addEventListener('change',sync);}
+{const apply=()=>{document.body.dataset.help=$('#show-help').checked?'on':'off';};$('#show-help').checked=get('vtm-help')==='true';apply();$('#show-help').onchange=()=>{put('vtm-help',String($('#show-help').checked));apply();requestAnimationFrame(()=>{resizePitchPlot();draw();});};}
 $('#auto-mic').onchange=()=>put('vtm-auto-mic',String($('#auto-mic').checked));
 $('#line-width').onchange=()=>{put('vtm-line-width',$('#line-width').value);draw();};
 $('#height-reset').onclick=()=>setPitchHeight(100);
@@ -556,7 +557,7 @@ function armAudioResume(){
 }
 async function startMic(automatic=false){
   if(stream||micPending)return !!stream;
-  if(!navigator.mediaDevices?.getUserMedia){message('マイクに対応したブラウザーで、HTTPSのURLから開いてください。');return false;}
+  if(!navigator.mediaDevices?.getUserMedia){message('マイクに対応したブラウザーで、HTTPSのURLから開いてください。',true);return false;}
   micPending=true;micStarting=true;$('#microphone').disabled=true;lockInputSelection();
   try{
     setAudioSession();
@@ -570,13 +571,13 @@ async function startMic(automatic=false){
     }
     if(document.hidden){stopMic();return false;}
     try{await resumeMicrophoneAudio(ensureAudio,true,automatic?1500:4000);}
-    catch(e){if(e.name!=='AudioGestureRequired')throw e;armAudioResume();message('画面を一度タップすると、マイクが動き始めます。');}
+    catch(e){if(e.name!=='AudioGestureRequired')throw e;armAudioResume();message('画面を一度タップすると、マイクが動き始めます。',true);}
     source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();
     analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate).fftSize;analyser.smoothingTimeConstant=0;
     source.connect(analyser);source.connect(recordMix);buffer=new Float32Array(analyser.fftSize);
     const track=stream.getAudioTracks()[0];
-    track.onmute=()=>message('マイクの音声が一時的に止まりました。通話や他のアプリが使っていないか確認してください。');
-    track.onended=()=>{stopMic();message('マイク入力が切断されました。接続を確認して入力を選び直してください。');void refreshInputs();};
+    track.onmute=()=>message('マイクの音声が一時的に止まりました。通話や他のアプリが使っていないか確認してください。',true);
+    track.onended=()=>{stopMic();message('マイク入力が切断されました。接続を確認して入力を選び直してください。',true);void refreshInputs();};
     const settings=track.getSettings(),activeId=settings.deviceId;
     setLocalizedText($('#echo-status'),echoStatus(settings));
     setLocalizedText($('#active-input'),`使用中の入力：${track.label||'ブラウザーから機器名を取得できません'}`);
@@ -587,7 +588,7 @@ async function startMic(automatic=false){
     lastAnalysis=0;frame=requestAnimationFrame(tick);void refreshInputs();return true;
   }catch(e){
     stopMic();
-    message(e.name==='AudioGestureRequired'?'マイクを使うには「マイクを開始」をタップしてください。':e.name==='NotAllowedError'?'マイクの使用が許可されていません。ブラウザーのサイト設定で許可してから、もう一度お試しください。':['NotFoundError','OverconstrainedError'].includes(e.name)?'選択したマイクを使用できません。一覧を更新して接続を確認するか、端末の標準入力を選んでください。':e.name==='NotReadableError'?`マイクを使用できません。通話・録音・他のブラウザのタブなど、他のアプリがマイクを使っていないか確認してください。（${e.name}）`:`マイクを開始できませんでした。他のアプリの使用状況や接続を確認してください。（${e.name||'Error'}${e.firstError?'/'+e.firstError:''}：${String(e.message||'').slice(0,60)}）`);
+    message(e.name==='AudioGestureRequired'?'マイクを使うには「マイクを開始」をタップしてください。':e.name==='NotAllowedError'?'マイクの使用が許可されていません。ブラウザーのサイト設定で許可してから、もう一度お試しください。':['NotFoundError','OverconstrainedError'].includes(e.name)?'選択したマイクを使用できません。一覧を更新して接続を確認するか、端末の標準入力を選んでください。':e.name==='NotReadableError'?`マイクを使用できません。通話・録音・他のブラウザのタブなど、他のアプリがマイクを使っていないか確認してください。（${e.name}）`:`マイクを開始できませんでした。他のアプリの使用状況や接続を確認してください。（${e.name||'Error'}${e.firstError?'/'+e.firstError:''}：${String(e.message||'').slice(0,60)}）`,true);
     return false;
   }finally{micPending=false;micStarting=false;$('#microphone').disabled=false;lockInputSelection();}
 }
@@ -671,3 +672,8 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
 
 /* auto start: mic on by default when the page opens */
 if($('#auto-mic').checked)setTimeout(()=>{if(!stream&&!micPending&&!document.hidden)void startMic(true);},300);
+
+/* simple mode: show the recorder status line only once it says something new (recording, done, error) */
+{const st=$('#session-status');let base=st.textContent;
+ new MutationObserver(()=>{st.dataset.custom=st.textContent!==base?'1':'';}).observe(st,{childList:true,characterData:true,subtree:true});
+ document.addEventListener('vtm-language-change',()=>setTimeout(()=>{base=st.textContent;st.dataset.custom='';},0));}

@@ -18,7 +18,7 @@
 <script>try{var s=localStorage.getItem("cantabile-skin");document.documentElement.dataset.skin=s==="atelier"?"atelier":"studio";}catch(e){}</script>
 <script type="module" src="tuner.js"></script>
 </head>
-<body data-mode="free">
+<body data-mode="free" data-help="off">
 <header class="top">
   <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="app-name" data-i18n-skip>Voice Tuner</span></div>
   <button id="open-settings" class="icon-btn" type="button" aria-label="設定を開く" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -108,6 +108,7 @@
     <div class="view-settings"><label>表示する音域<select id="pitch-span"><option value="12">1オクターブ</option><option selected="" value="24">2オクターブ</option><option value="36">3オクターブ</option></select></label><label>チューナーの表示時間<select id="time-span"><option value="1">1秒</option><option value="3">3秒</option><option selected="" value="5">5秒</option><option value="10">10秒</option><option value="15">15秒</option></select></label><label>左の鍵盤の幅<input id="key-width" max="100" min="56" step="2" type="range" value="72"/></label></div>
     <label class="tuner-toggle"><input checked="" id="show-tuner" type="checkbox"/>上部のチューナーを表示</label>
     <label class="tuner-toggle"><input checked="" id="hit-band" type="checkbox"/>各音の「当たりの幅」と目盛りを表示（±5セントの帯、±10・±25セントの目盛り）</label>
+    <label class="tuner-toggle"><input id="show-help" type="checkbox"/>説明文・ヒントを表示する（オフならシンプルな画面）</label>
     <label class="tuner-toggle"><input checked="" id="auto-mic" type="checkbox"/>起動したら自動でマイクをオンにする</label>
     <label>音名と数値の文字サイズ<select id="note-size"><option value="0.75">最小</option><option value="0.9">小</option><option selected="" value="1">標準</option><option value="1.4">大</option><option value="1.9">最大</option></select></label>
     <label>音程メーターの種類<select id="meter-style"><option selected="" value="note">音ごと（低い・ジャスト・高い）</option><option value="stream">連続（音名が一本につながって流れる）</option></select></label>
