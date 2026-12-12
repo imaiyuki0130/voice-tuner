@@ -433,14 +433,17 @@ function drawTargetMarks(ctx,mid,ty,th){
   ctx.beginPath();ctx.moveTo(mid-w,ty+th+9+hgt);ctx.lineTo(mid+w,ty+th+9+hgt);ctx.lineTo(mid,ty+th+9);ctx.closePath();ctx.fill();    // ▲ below
   ctx.restore();
 }
+let meterMk=1;
 function drawMeter(){
   const canvas=$('#meter');if(canvas.closest('[hidden]'))return;
+  // bar meter is drawn slimmer than the stream meter: its canvas is 90/112 as tall
+  const mk=meterStyle==='stream'?1:90/112;if(mk!==meterMk){meterMk=mk;document.documentElement.style.setProperty('--mk',String(mk));requestAnimationFrame(resizePitchPlot);}
   let r=Math.min(devicePixelRatio||1,2),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);}
   const ctx=canvas.getContext('2d');ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
-  const k=h/112;ctx.scale(k,k);w=w/k;h=112;
+  const H=meterStyle==='stream'?112:90,k=h/H;ctx.scale(k,k);w=w/k;h=H;
   const pad=12,s=pad,e=w-pad,mid=(s+e)/2,R=meterRange,X=c=>s+(Math.max(-R,Math.min(R,c))+R)/(2*R)*(e-s);
-  const ty=34,th=26,mono='"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif';
+  const ty=meterStyle==='stream'?34:28,th=meterStyle==='stream'?26:17,mono='"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif';
   if(meterStyle==='stream'){drawStream(ctx,w,h,s,e,mid,mono);return;}
   // direction words: where "low" and "high" are
   ctx.font=`700 14px ${mono}`;ctx.textBaseline='alphabetic';

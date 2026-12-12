@@ -47,7 +47,7 @@ body[data-reading-align=right] .reading{justify-content:flex-end;text-align:righ
 .note-meta{display:grid;gap:4px;padding-bottom:10px;color:var(--ink2);font-size:calc(13px*var(--note-scale));min-width:0}
 
 .note-meta span:first-child{font-size:calc(16px*var(--note-scale));color:var(--ink)}
-.meter{width:100%;height:calc(112px*var(--meter-scale));display:block}
+.meter{width:100%;height:calc(112px*var(--meter-scale)*var(--mk,1));display:block}
 .verdict{margin:0;font-weight:700;font-size:calc(17px*var(--note-scale));color:var(--ink2);min-height:1.6em}
 .verdict[data-state=hit]{color:var(--hit)}.verdict[data-state=flat]{color:var(--flat)}.verdict[data-state=sharp]{color:var(--sharp)}
 
@@ -241,7 +241,7 @@ button:not(.key):not(.pitch-key){min-height:44px}
 @media (max-width:699px) and (max-height:760px) and (orientation:portrait){
  .top{padding:6px 14px}.icon-btn{width:44px;height:44px}
  .stage{gap:10px;padding:10px 16px 16px}
- .meter{height:calc(92px*var(--meter-scale))}.note-meta{padding-bottom:4px}
+ .meter{height:calc(92px*var(--meter-scale)*var(--mk,1))}.note-meta{padding-bottom:4px}
  .verdict{font-size:calc(16px*var(--note-scale))}
 }
 @keyframes sheet-up{from{transform:translateY(36px);opacity:.4}to{transform:none;opacity:1}}
@@ -255,7 +255,7 @@ button:not(.key):not(.pitch-key){min-height:44px}
  #microphone[aria-pressed=true]{background:transparent}
  .graph-wrap{position:sticky;top:6px}
  .reading{gap:10px}
- .meter{height:calc(84px*var(--meter-scale))}
+ .meter{height:calc(84px*var(--meter-scale)*var(--mk,1))}
  .plot{height:auto}
  .readout,.controls{min-width:0}
  .graph-wrap{padding:6px}
