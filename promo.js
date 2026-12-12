@@ -12,23 +12,26 @@ const now=(id,title,text,path,hash)=>({id,type:'own',weight:1,label:'運営者�
 
 export const PROMOS=[
   // 歌う人
-  now('now-a','歌ってみたの仕上げ、プロに任せませんか？','ピッチ補正＋ミックス 10,000円〜｜無料相談','planprice/','#mix'),
-  now('now-pitch','音程の仕上げは、プロの手で。','本格ピッチ補正＋ミックス 15,000円｜納期の目安 1〜2週間','planprice/','#mix'),
-  now('now-b','歌いたい曲の伴奏音源、作ります。','ピアノ打ち込みなど 15,000円〜｜見積もり無料','planprice/','#karaoke'),
-  now('now-rec','自分の声を、きちんと録りませんか？','ボーカル録音 2時間 8,000円〜｜出張にも対応','planprice/','#vocal-recording'),
+  now('now-a','歌ってみたの仕上げ、プロに任せませんか？','ピッチ補正＋ミックス｜相談・見積もり無料','planprice/','#mix'),
+  now('now-pitch','音程の仕上げは、プロの手で。','本格ピッチ補正＋ミックス｜納期の目安 1〜2週間','planprice/','#mix'),
+  now('now-b','歌いたい曲の伴奏音源、作ります。','ピアノ打ち込みなど｜見積もり無料','planprice/','#karaoke'),
+  now('now-rec','自分の声を、きちんと録りませんか？','ボーカル録音｜出張にも対応・相談無料','planprice/','#vocal-recording'),
   now('now-video','歌ってみた動画、企画から全部おまかせ。','伴奏・録音・ミックス・撮影・編集まで一括｜相談無料','planprice/','#moveedit'),
   // 曲を作る
-  now('now-song','あなたの歌を、オリジナル曲に。','作曲（メロディ・簡易伴奏）44,000円〜｜相談無料','planprice/','#sakkyoku'),
-  now('now-arr','弾き語りの曲を、バンドの音に。','編曲 アコースティック 33,000円〜／バンド 66,000円〜','planprice/','#arrangement'),
-  now('now-ai','AIで作った曲を、本格的な編曲に。','AIリアレンジ 66,000円〜｜相談無料','planprice/','#ai-music'),
+  now('now-song','あなたの歌を、オリジナル曲に。','作曲（メロディ・簡易伴奏）｜相談無料','planprice/','#sakkyoku'),
+  now('now-arr','弾き語りの曲を、バンドの音に。','アコースティックからバンドまで、編曲のご相談を','planprice/','#arrangement'),
+  now('now-ai','AIで作った曲を、本格的な編曲に。','AIリアレンジ｜相談無料','planprice/','#ai-music'),
   // 楽器・バンド
-  now('now-gtr','生ギターの録音、おまかせください。','ギター録音 15,000円〜｜エレキ・アコースティック','planprice/','#gtrec'),
-  now('now-band','バンドの曲を、編曲から形にします。','バンドアレンジ 66,000円〜｜ギター録音を含む（範囲は相談）','planprice/','#arrangement'),
+  now('now-gtr','生ギターの録音、おまかせください。','エレキ・アコースティック｜相談無料','planprice/','#gtrec'),
+  now('now-band','バンドの曲を、編曲から形にします。','ギター録音を含む編曲プランあり｜相談無料','planprice/','#arrangement'),
   now('now-live','ライブ・演奏の映像、撮影から編集まで。','MV・ライブ映像の撮影・編集｜相談無料','planprice/','#moveedit'),
   // 教室・スクール・講師・法人
-  now('now-teach','レッスンや発表会の伴奏音源、作ります。','シンプル伴奏制作 15,000円〜｜見積もり無料','planprice/','#karaoke'),
+  now('now-teach','レッスンや発表会の伴奏音源、作ります。','シンプルな伴奏制作｜見積もり無料','planprice/','#karaoke'),
   now('now-flyer','教室やライブの、チラシ・グッズ制作。','デザインから入稿データ、製造の手配まで相談できます','design/',''),
   now('now-biz','法人・制作会社のご相談も。','必要な工程だけの依頼、継続制作も相談できます','partner/',''),
+  // 費用が気になる人
+  now('now-est1','制作の費用、先に知りたい方へ。','概算見積もりを、無料でチェックできます','estimate/',''),
+  now('now-est2','歌ってみた・伴奏・録音、いくらかかる？','項目を選んで、概算を確認できます','estimate/',''),
   // Amazon (cards appear once AMAZON_TAG is set)
   {id:'amz-tuner',type:'amazon',weight:2,label:'PR',title:'クリップ式チューナー',text:'楽器に挟むだけ。持ち歩きに便利です。',cta:'Amazonで見る',url:()=>amazon('クリップ チューナー')},
   {id:'amz-metro',type:'amazon',weight:2,label:'PR',title:'メトロノーム',text:'練習のテンポ管理に。',cta:'Amazonで見る',url:()=>amazon('メトロノーム')},
