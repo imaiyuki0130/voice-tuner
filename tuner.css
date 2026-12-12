@@ -460,3 +460,11 @@ dialog.mic-gate::backdrop{background:#04080cf0}
 .gain-ctl button:disabled{opacity:.4}
 .gain-ctl output{font-size:12px;white-space:nowrap;min-width:5.6em;text-align:center}
 @media (max-width:480px){.level-row{flex-wrap:wrap}.level-row meter{flex:1 1 100px}.gain-ctl{flex:1 1 100%;justify-content:flex-end}}
+
+/* simple (streaming) mode: only the meter, the graph and the key row */
+body[data-simple=on] :is(.pitch-hold-controls,.keyboard-drawer,.session-recording,.practice-tools,.gesture-tip,.plot-tools,.level-row,#mic-level-status,#wake-note,#ad-slot,.brand,#open-guide,#open-settings,.instrument-badge){display:none!important}
+body[data-simple=on] .controls:has(#microphone[aria-pressed=true]){display:none}
+body[data-simple=on] .top{background:transparent;border:0;justify-content:flex-end;padding-block:4px;position:static}
+body[data-simple=on] #simple-toggle{opacity:.35}
+body[data-simple=on] #simple-toggle:hover,body[data-simple=on] #simple-toggle:focus-visible{opacity:1}
+#simple-toggle[aria-pressed=true]{color:var(--accent,currentColor)}
