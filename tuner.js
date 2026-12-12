@@ -24,6 +24,7 @@ import {createSessionRecorder} from './session-recorder.js';
 import {drawTunerMeter} from './tuner-meter.js';
 import {setupGuide} from './guide.js';
 import {setupMicGate} from './mic-gate.js';
+import {setupViewportFix} from './viewport-fix.js';
 
 const $=s=>document.querySelector(s);
 const get=(k,d=null)=>{try{const v=appStorage.getItem(k);return v===null?d:v;}catch{return d;}};
@@ -768,6 +769,7 @@ sessionRecorder=createSessionRecorder({startMic,getAudio:()=>recordMix.stream,re
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 }
 
+setupViewportFix();
 setupGuide({openSettings:()=>$('#open-settings').click()});
 
 /* ---------- start ---------- */
