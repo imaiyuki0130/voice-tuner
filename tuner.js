@@ -52,6 +52,9 @@ let plotZoom=clampZoom(get('vtm-plot-zoom',1));
 let pitchHold=false;
 let noiseFloor=0,noiseSamples=null,noiseTimer=null;
 const ads=false;   // the old ad-position demo was removed before release
+const CHORDS={single:[0],fifth:[0,7],maj:[0,4,7],min:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus4:[0,5,7]};
+const CHORD_SUFFIX={single:'',fifth:'5',maj:'',min:'m','7':'7',maj7:'M7',m7:'m7',sus4:'sus4'};
+const DEGREE={0:'R',3:'♭3',4:'3',5:'4',7:'5',10:'♭7',11:'7'};
 const SKINS=['studio','atelier','stage','paper','rainbow','bird'];
 const skin=()=>SKINS.includes(root.dataset.skin)?root.dataset.skin:'studio';
 // per-skin graph look: which graph theme "auto" picks, the trace colours and the halo around the trace
@@ -568,6 +571,14 @@ function draw(target=null){
     prev=p;
   }
   // outline first, colour second: a continuous line instead of beads
+  // chord drone: mark the chord tones (R, 3, 5 …) so the singer can see which one they are on
+  if(drone?.on&&drone.intervals.length>1){const r=drone.root,ints=drone.intervals,cc=dark?'#ffd166':'#c27c0e';
+    ctx.save();ctx.font='700 12px sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
+    for(let m=Math.ceil(low);m<=Math.floor(high);m++){const iv=((m-r)%12+12)%12;if(!ints.includes(iv))continue;
+      const yy=y(m),on=tuning.note===m;ctx.globalAlpha=on?.95:.6;ctx.strokeStyle=cc;ctx.lineWidth=iv===0?3:2;ctx.setLineDash(iv===0?[]:[8,5]);
+      ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-34,yy);ctx.stroke();ctx.setLineDash([]);
+      ctx.globalAlpha=1;ctx.fillStyle=cc;ctx.fillText(DEGREE[iv]||'',w-12,yy);}
+    ctx.restore();}
   const sk=SKIN_PLOT[skin()],skinLine=sk.dark===dark&&$('#pitch-color').value==='standard';
   const rainbowHue=m=>`hsl(${(((Math.round(m)%12)+12)%12)*30} 88% ${dark?62:55}%)`;
   for(const pass of [0,1])for(const [x1,y1,x2,y2,matched,outside,mm] of segments){
@@ -607,17 +618,19 @@ for(const id of ['temperament','temper-root'])$('#'+id).addEventListener('change
   const restore=(id,key,ok)=>{const v=get(key);if(v!==null&&ok(v))$(id).value=v;};
   restore('#drone-note','vtm-drone-note',v=>/^(\d|1[01])$/.test(v));restore('#drone-octave','vtm-drone-octave',v=>['2','3','4','5'].includes(v));
   restore('#drone-volume','vtm-drone-volume',v=>Number(v)>=5&&Number(v)<=100);$('#drone-fifth').checked=get('vtm-drone-fifth')==='true';
+  {const v=get('vtm-drone-chord');$('#drone-chord').value=CHORDS[v]?v:($('#drone-fifth').checked?'fifth':'single');}
   restore('#beats','vtm-beats',v=>['2','3','4','5','6'].includes(v));restore('#metro-volume','vtm-metro-volume',v=>Number(v)>=5&&Number(v)<=100);
 }
-const drone=createDrone({ensureAudio,getOutput:()=>playbackBus,getReference:()=>tunerReference});
-const droneParams=()=>({note:12*(Number($('#drone-octave').value)+1)+Number($('#drone-note').value),withFifth:$('#drone-fifth').checked,volume:Number($('#drone-volume').value)/100});
-function droneButton(){const on=drone.on;$('#drone-toggle').setAttribute('aria-pressed',String(on));setLocalizedText($('#drone-toggle'),on?'ドローンを止める':'ドローンを鳴らす');}
+const droneChordName=()=>noteName(Number($('#drone-note').value)+60).replace(/-?\d+$/,'')+CHORD_SUFFIX[$('#drone-chord').value];
+var drone=createDrone({ensureAudio,getOutput:()=>playbackBus,getReference:()=>tunerReference});
+const droneParams=()=>({note:12*(Number($('#drone-octave').value)+1)+Number($('#drone-note').value),intervals:CHORDS[$('#drone-chord').value]||[0],volume:Number($('#drone-volume').value)/100});
+function droneButton(){const on=drone.on;$('#drone-toggle').setAttribute('aria-pressed',String(on));const ch=$('#drone-chord').value!=='single';$('#drone-toggle').textContent=ch?(getLanguage()==='en'?(on?`Stop ${droneChordName()}`:`Play ${droneChordName()}`):(on?`${droneChordName()} を止める`:`${droneChordName()} を鳴らす`)):translate(on?'ドローンを止める':'ドローンを鳴らす');draw();}
 $('#drone-toggle').onclick=async()=>{
   try{if(drone.on){drone.stop(audio);}else{await drone.update(droneParams());await drone.start();}}catch{message('音を再生できませんでした。もう一度お試しください。');}
   droneButton();};
-for(const id of ['drone-note','drone-octave','drone-fifth','drone-volume'])$('#'+id).addEventListener(id==='drone-volume'?'input':'change',()=>{
-  put('vtm-drone-note',$('#drone-note').value);put('vtm-drone-octave',$('#drone-octave').value);put('vtm-drone-fifth',String($('#drone-fifth').checked));put('vtm-drone-volume',$('#drone-volume').value);
-  drone.update(droneParams());});
+for(const id of ['drone-note','drone-octave','drone-chord','drone-volume'])$('#'+id).addEventListener(id==='drone-volume'?'input':'change',()=>{
+  put('vtm-drone-note',$('#drone-note').value);put('vtm-drone-octave',$('#drone-octave').value);put('vtm-drone-chord',$('#drone-chord').value);put('vtm-drone-volume',$('#drone-volume').value);
+  drone.update(droneParams());droneButton();});
 $('#drone-from-key').onclick=()=>{const k=parseKey($('#key-select').value)||keyState.key;if(!k)return;$('#drone-note').value=String(((concertMidi(k.tonic)%12)+12)%12);$('#drone-note').dispatchEvent(new Event('change'));};
 
 const bpmDots=()=>{const host=$('#beat-dots');host.replaceChildren(...Array.from({length:Number($('#beats').value)},(_,i)=>{const d=document.createElement('span');d.className=i===0?'dot accent':'dot';return d;}));};
