@@ -93,6 +93,8 @@ export const english = {
 "判定メッセージ（ジャスト！など）を表示": "Show verdict message (e.g. In tune!)",
 "円 ⇄ 横並び": "Ring ⇄ Chips",
 "表示を切り替え（円／横並び）": "Switch display (ring / chips)",
+"12音を横並び（C C♯ D …）＋バー・グラフ": "12 notes in a row (C C♯ D …) + bar / graph",
+"12音の横並び": "12 notes in a row",
 "入力を下げる": "Lower input",
 "入力を上げる": "Raise input",
 "入力の増幅": "Input boost",

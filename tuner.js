@@ -654,6 +654,7 @@ function ringBuild(){
   mk('ring-arrow flat','M-14 -12L-38 0L-14 12Z');mk('ring-arrow sharp','M14 -12L38 0L14 12Z');
   const f=document.createElementNS(RING_NS,'text');f.setAttribute('x','-26');f.setAttribute('y','28');f.setAttribute('class','ring-sub');f.textContent='♭';svg.append(f);
   const sh=document.createElementNS(RING_NS,'text');sh.setAttribute('x','26');sh.setAttribute('y','28');sh.setAttribute('class','ring-sub');sh.textContent='♯';svg.append(sh);
+  {const st=$('#poly-strip');st.replaceChildren();for(let pc=0;pc<12;pc++){const c=document.createElement('span');c.className='strip-cell';c.dataset.pc=pc;c.textContent=noteName(concertMidi(60+pc)).replace(/-?\d+$/,'');st.append(c);}}
   const dot=document.createElementNS(RING_NS,'circle');dot.setAttribute('r','7');dot.setAttribute('class','ring-dot');svg.append(dot);
 }
 function ringRender(){
@@ -662,13 +663,14 @@ function ringRender(){
   for(const m of [...polyShown].sort((a,b)=>a-b)){const pc=((writtenMidi(m)%12)+12)%12;lit.set(pc,m===ringMain?'main':'other');}
   for(const e of svg.querySelectorAll('.ring-seg'))e.dataset.lit=lit.get(Number(e.dataset.pc))||'';
   for(const e of svg.querySelectorAll('.ring-label'))e.dataset.lit=lit.get(Number(e.dataset.pc))||'';
+  for(const e of document.querySelectorAll('#poly-strip .strip-cell'))e.dataset.lit=lit.get(Number(e.dataset.pc))||'';
   const has=ringMain!==null&&polyShown.has(ringMain),c=has?ringCents:0;
   svg.querySelector('.ring-arrow.flat').dataset.on=has&&c<-10?'1':'';svg.querySelector('.ring-arrow.sharp').dataset.on=has&&c>10?'1':'';
   svg.querySelector('.ring-dot').dataset.on=has&&Math.abs(c)<=10?'1':'';
 }
 function polyReset(){polyCounts.clear();polyShown=new Set();ringMain=null;polyRender();}
 function syncPolyUi(){$('#poly-quick').checked=polyOn;document.body.dataset.poly=polyOn?'on':'off';if(polyOn&&!$('#poly-ring').firstChild)ringBuild();polyRender();}
-{const sel=$('#poly-style');const ok=['compact','chips','ring'];let v=get('vtm-poly-style');if(!ok.includes(v))v='compact';sel.value=v;const apply=()=>{document.body.dataset.polyStyle=sel.value;requestAnimationFrame(()=>{resizePitchPlot();draw();});};document.body.dataset.polyStyle=v;sel.onchange=()=>{put('vtm-poly-style',sel.value);apply();};$('#poly-style-quick').onclick=()=>{sel.value=sel.value==='chips'?'compact':'chips';put('vtm-poly-style',sel.value);apply();};}
+{const sel=$('#poly-style');const ok=['compact','strip','chips','ring'];let v=get('vtm-poly-style');if(!ok.includes(v))v='compact';sel.value=v;const apply=()=>{document.body.dataset.polyStyle=sel.value;requestAnimationFrame(()=>{resizePitchPlot();draw();});};document.body.dataset.polyStyle=v;sel.onchange=()=>{put('vtm-poly-style',sel.value);apply();};$('#poly-style-quick').onclick=()=>{sel.value=sel.value==='compact'?'strip':'compact';put('vtm-poly-style',sel.value);apply();};}
 $('#poly-quick').onchange=()=>{polyOn=$('#poly-quick').checked;put('vtm-poly',String(polyOn));polyReset();syncPolyUi();requestAnimationFrame(()=>{resizePitchPlot();draw();});};
 syncPolyUi();
 
