@@ -91,6 +91,8 @@ export const english = {
 "表示しない": "Hidden",
 "基準ピッチ（A4 = 440 Hz）を表示": "Show reference pitch (A4 = 440 Hz)",
 "判定メッセージ（ジャスト！など）を表示": "Show verdict message (e.g. In tune!)",
+"円 ⇄ 横並び": "Ring ⇄ Chips",
+"表示を切り替え（円／横並び）": "Switch display (ring / chips)",
 "入力を下げる": "Lower input",
 "入力を上げる": "Raise input",
 "入力の増幅": "Input boost",

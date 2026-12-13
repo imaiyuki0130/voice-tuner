@@ -327,11 +327,11 @@ body[data-poly=on] .poly-ring{margin-top:4px}
 
 /* compact: small ring beside the chips, bar meter + graph stay on */
 body[data-poly-style=chips] .poly-ring{display:none}
-body[data-poly-style=compact] .poly-ring{grid-column:auto;grid-row:1 / span 2;width:88px;height:88px;margin:0}
-body[data-poly-style=compact] .poly-row{grid-template-columns:auto 1fr;column-gap:12px}
-body[data-poly-style=compact] .poly-chord{grid-column:2}
+body[data-poly-style=compact] .poly-ring{grid-column:1/-1;grid-row:auto;width:150px;height:150px;margin:0 auto}
+body[data-poly-style=compact] .poly-row{grid-template-columns:1fr;justify-items:center}body[data-poly-style=compact] .poly-chips{justify-content:center}
+body[data-poly-style=compact] .poly-chord{grid-column:1}
 body[data-poly-style=compact] .ring-label{font-size:19px}
-body[data-poly-style=ring] .poly-ring{grid-column:1/-1}
+body[data-poly-style=ring] .poly-ring{grid-column:1/-1;width:min(100%,220px);height:220px}
 
 /* staff (sheet-music) view, top-left of the readout */
 .staff{display:none}
@@ -487,3 +487,8 @@ body[data-freq=off][data-ref=off] .note-meta{display:none}
 body[data-freq=side][data-reading-align] .reading{flex-direction:row;justify-content:center;align-items:center;gap:6px 18px;text-align:left}
 body[data-freq=side] .note-meta{padding-bottom:0;text-align:left}
 body[data-freq=side] .note-meta span{white-space:nowrap}
+
+.poly-style-quick{grid-column:1/-1;justify-self:center;min-height:36px!important;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--sunk);color:var(--ink2);font-size:13px}
+body[data-poly-style=ring] .poly-style-quick{display:none}
+body[data-poly-style=chips] .poly-row,.poly-chips{justify-content:center}
+body[data-poly-style=chips] .poly-row{justify-items:center}
