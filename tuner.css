@@ -502,3 +502,5 @@ body[data-poly-style=strip] .poly-row{grid-template-columns:1fr;justify-items:ce
 .strip-cell[data-lit=other]{background:var(--match);border-color:var(--match);color:#fff}
 body[data-simple=on] #open-settings{opacity:.35}
 body[data-simple=on] #open-settings:hover,body[data-simple=on] #open-settings:focus-visible{opacity:1}
+/* simple mode: no Hz/cents line, no reference line, no verdict message */
+body[data-simple=on] :is(.note-meta,#verdict){display:none!important}
