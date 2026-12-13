@@ -472,3 +472,11 @@ body[data-simple=on] #simple-toggle:hover,body[data-simple=on] #simple-toggle:fo
 /* layout option: stacked (meter above graph), full width */
 body[data-layout=stack] .stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-template-areas:none!important;max-width:none}
 body[data-layout=stack] .stage>*{grid-area:auto!important}
+/* simple mode: pin the meter / key area at the top while the graph scrolls */
+body[data-simple=on] .stage{display:flex;flex-direction:column}
+@media (min-width:700px){body[data-simple=on]:not([data-layout=stack]) .stage{display:grid}}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1000px){body[data-simple=on]:not([data-layout=stack]) .stage{display:grid}}
+body[data-simple=on][data-layout=stack] .stage{display:flex}
+body[data-simple=on] .stage:is(.x,*) .readout{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding-bottom:6px}
+body[data-simple=on] .readout .sticky-read{position:static;margin:0;padding:0;box-shadow:none}
+body[data-simple=on] .stage:not([style*=grid])>.graph-wrap,body[data-simple=on][data-layout=stack] .stage>.graph-wrap{align-self:stretch}
