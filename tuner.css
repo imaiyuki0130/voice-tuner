@@ -513,3 +513,12 @@ body[data-pin=on]{padding-top:calc(var(--top-h,48px) + var(--readout-h,200px) + 
 body[data-pin=on] header.top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:30;background:var(--bg);box-sizing:border-box}
 body[data-pin=on] .readout{display:grid!important;position:fixed!important;top:calc(var(--top-h,48px) + env(safe-area-inset-top,0px))!important;left:0;right:0;z-index:20;box-sizing:border-box;padding:0 18px 6px;background:var(--bg)}
 body[data-pin=on] .stage{padding-top:6px}
+
+/* key row: estimated key shown on the same line as the picker */
+.key-row{flex-wrap:wrap!important;row-gap:6px}
+.key-row .key-pick{flex:1 1 220px}
+.key-row .key-badge{flex:0 1 auto;border:0;background:none;padding:0;gap:6px 8px;flex-wrap:nowrap;white-space:nowrap}
+.key-row .key-badge .key-label{display:none}
+.key-row .key-badge strong{font-size:15px}
+.key-row .key-badge button{margin-left:4px;min-height:40px}
+@media (max-width:520px){.key-row .key-badge{flex:1 1 100%;justify-content:flex-start}.key-row .key-badge button{margin-left:auto}}
