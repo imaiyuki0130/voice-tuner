@@ -38,6 +38,14 @@ html[data-skin=rainbow] header.top{border-bottom:0;box-shadow:0 4px 0 -0px trans
 html[data-skin=rainbow] .brand-mark{background:conic-gradient(#ff6b6b,#ffb347,#ffe066,#6bd68c,#5ab8ff,#9b7bff,#ff6b6b)}
 html[data-skin=rainbow] #note{color:#ff6b6b;letter-spacing:.02em}
 html[data-skin=stage] #note{text-shadow:0 0 18px #2bf0c855}
+html[data-skin=bird]{
+ --font:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;
+ --bg:#fcf5ea;--panel:#fffaf2;--sunk:#f3eadb;--ink:#5a4630;--ink2:#7a6450;--mute:#8a7560;
+ --line:#eadfcb;--line2:#d6c7ad;--trace:#5b9bd8;--match:#f08aa0;--fill:#8fc0e6;--on-fill:#1f3a57;
+ --flat:#4f86cf;--sharp:#e0794a;--hit:#4fae6a;--r:24px;--r-s:16px;
+ color-scheme:light;
+}
+html[data-skin=bird] .plot[data-theme=light]{--plot:#fffaf2;--grid:#f1e7d6;--grid-c:#dccdb2;--pk-w:#fffaf2;--pk-w-ink:#5a4630;--pk-b:#8fc0e6;--pk-b-ink:#1f3a57;--pk-line:#dccdb2;--plot-text:#8a7560}
 /* the graph has its own light/dark theme, chosen in the settings */
 .plot[data-theme=dark]{--plot:#090c10;--grid:#1d2a35;--grid-c:#35495a;--pk-w:#e3eae8;--pk-w-ink:#16302c;--pk-b:#1a2531;--pk-b-ink:#dfe9e6;--pk-line:#05090d;--plot-text:#c3d3cc}
 .plot[data-theme=light]{--plot:#fafbf8;--grid:#e4eae6;--grid-c:#bdcabf;--pk-w:#fdfdfa;--pk-w-ink:#16302c;--pk-b:#2d4540;--pk-b-ink:#e7efed;--pk-line:#9fb1a9;--plot-text:#6d756a}
@@ -558,3 +566,14 @@ body[data-kids=on] #verdict[data-state=hit]{color:#e09a00;animation:kids-pop .5s
 body[data-kids=on] #verdict[data-state=near]{color:var(--hit)}
 @keyframes kids-pop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 body[data-kids=on][data-simple=on] #verdict{display:block!important}
+
+/* ことり skin: the bird from the character sheet sits above the pitch bar */
+.bird{display:none}
+html[data-skin=bird] .bird{display:block;position:relative;height:118px;margin:0 12px -6px;pointer-events:none}
+.bird-mover{position:absolute;bottom:0;left:calc(50% + var(--bx,0) * (50% - 50px));width:118px;height:118px;transform:translateX(-50%);transition:left .28s cubic-bezier(.3,1.4,.5,1)}
+.bird-mover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .15s;
+ -webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
+.bird[data-face=sleepy] img[data-face=sleepy],.bird[data-face=happy] img[data-face=happy],.bird[data-face=excited] img[data-face=excited],.bird[data-face=wink] img[data-face=wink],.bird[data-face=tilted] img[data-face=tilted],.bird[data-face=tilted-r] img[data-face=tilted-r],.bird:not([data-face]) img[data-face=sleepy]{opacity:1}
+.bird[data-face=excited] .bird-mover{animation:bird-hop .6s ease-in-out infinite alternate}
+@keyframes bird-hop{to{margin-bottom:6px}}
+html[data-skin=bird] .readout .sticky-read,html[data-skin=bird] .readout{background:var(--bg)}

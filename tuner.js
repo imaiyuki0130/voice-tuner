@@ -52,14 +52,16 @@ let plotZoom=clampZoom(get('vtm-plot-zoom',1));
 let pitchHold=false;
 let noiseFloor=0,noiseSamples=null,noiseTimer=null;
 const ads=false;   // the old ad-position demo was removed before release
-const SKINS=['studio','atelier','stage','paper','rainbow'];
+const SKINS=['studio','atelier','stage','paper','rainbow','bird'];
 const skin=()=>SKINS.includes(root.dataset.skin)?root.dataset.skin:'studio';
 // per-skin graph look: which graph theme "auto" picks, the trace colours and the halo around the trace
 const SKIN_PLOT={studio:{dark:true},atelier:{dark:false},
  stage:{dark:true,pitch:{normal:'#2bf0c8',match:'#ff4fa6'},outline:'#000000',bg:'#07060e',glow:true},
  paper:{dark:false,pitch:{normal:'#23201b',match:'#c2452d'},outline:'#fffdf8',bg:'#fffdf8'},
- rainbow:{dark:false,pitch:{normal:'#ff6b6b',match:'#ffb347'},outline:'#ffffff',bg:'#ffffff',rainbow:true}};
-const SKIN_THEME={studio:'#0c1118',atelier:'#e8eeea',stage:'#0b0a14',paper:'#f5f0e6',rainbow:'#e8f4ff'};
+ rainbow:{dark:false,pitch:{normal:'#ff6b6b',match:'#ffb347'},outline:'#ffffff',bg:'#ffffff',rainbow:true},
+ bird:{dark:false,pitch:{normal:'#5b9bd8',match:'#f08aa0'},outline:'#fffaf2',bg:'#fffaf2'}};
+const SKIN_THEME={studio:'#0c1118',atelier:'#e8eeea',stage:'#0b0a14',paper:'#f5f0e6',rainbow:'#e8f4ff',bird:'#fcf5ea'};
+const KID_SKINS=['rainbow','bird'];
 
 {const g=parseInt(get('vtm-input-gain','0'),10);if(g>=0&&g<GAIN_DB.length)gainIdx=g;}
 const applyGain=()=>{const db=GAIN_DB[gainIdx];setLocalizedText($('#gain-val'),db?`増幅 ＋${db}dB`:'増幅 なし');$('#gain-down').disabled=gainIdx===0;$('#gain-up').disabled=gainIdx===GAIN_DB.length-1;if(inGain&&audio)inGain.gain.setTargetAtTime(10**(db/20),audio.currentTime,.03);};
@@ -352,10 +354,10 @@ $('#gain-down').onclick=()=>{gainIdx=Math.max(0,gainIdx-1);put('vtm-input-gain',
 $('#gain-up').onclick=()=>{gainIdx=Math.min(GAIN_DB.length-1,gainIdx+1);put('vtm-input-gain',gainIdx);applyGain();};
 applyGain();
 {const K=$('#kids-mode');K.checked=get('vtm-kids')!=='0';
- const apply=()=>{const on=skin()==='rainbow'&&K.checked;$('#kids-row').hidden=skin()!=='rainbow';if(on===kids)return;kids=on;document.body.dataset.kids=on?'on':'off';if(!on)$('#note').style.color='';
+ const apply=()=>{const on=KID_SKINS.includes(skin())&&K.checked;$('#kids-row').hidden=!KID_SKINS.includes(skin());if(on===kids)return;kids=on;document.body.dataset.kids=on?'on':'off';if(!on)$('#note').style.color='';
   for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();if($('#poly-ring').firstChild)ringBuild();resetReadout();draw();};
  K.onchange=()=>{put('vtm-kids',K.checked?1:0);apply();};
- new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-skin']});setTimeout(apply,0);$('#kids-row').hidden=skin()!=='rainbow';}
+ new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-skin']});setTimeout(apply,0);$('#kids-row').hidden=!KID_SKINS.includes(skin());}
 {const F=$('#freq-layout'),R=$('#show-ref'),V=$('#show-verdict');
  const fv=get('vtm-freq-layout');if(['below','side','off'].includes(fv))F.value=fv;
  R.checked=get('vtm-show-ref')!=='0';V.checked=get('vtm-show-verdict')!=='0';
@@ -414,12 +416,18 @@ $('#measure-noise').onclick=async()=>{
   },2000);
 };
 
+/* ---------- bird (ことり skin): sits on the pitch bar, moves with the voice, face shows how it sits ---------- */
+let birdHit=0;
+function birdShow(face,cents){const b=$('#bird');if(!b||skin()!=='bird')return;
+  b.dataset.face=face;b.style.setProperty('--bx',String(Math.max(-1,Math.min(1,(cents||0)/50))));}
 /* ---------- readout ---------- */
-function resetReadout(){pitchFollower.reset();if(staffOn)staffUpdate(polyOn&&polyShown.size?[...polyShown]:[]);setLocalizedText($('#note'),'♪');$('#note').dataset.idle='1';setLocalizedText($('#frequency'),'声を出すと音名が表示されます');setText($('#offset'),offsetLabel());displayMidi=null;tuning=updateTuning(tuning,null,performance.now());const v=$('#verdict');v.dataset.state='';setLocalizedText(v,stream?'音を探しています':'マイクを開始してください');}
+function resetReadout(){pitchFollower.reset();birdHit=0;birdShow('sleepy',0);if(staffOn)staffUpdate(polyOn&&polyShown.size?[...polyShown]:[]);setLocalizedText($('#note'),'♪');$('#note').dataset.idle='1';setLocalizedText($('#frequency'),'声を出すと音名が表示されます');setText($('#offset'),offsetLabel());displayMidi=null;tuning=updateTuning(tuning,null,performance.now());const v=$('#verdict');v.dataset.state='';setLocalizedText(v,stream?'音を探しています':'マイクを開始してください');}
 function updateReadout(hz,now){
   if(hz&&tuning.note!==null){
     lastHeard=now;const c=Math.round(tuning.cents),abs=Math.abs(c),v=$('#verdict');
-    setText($('#note'),kids?noteName(tuning.note).replace(/-?\d+$/,''):noteNameFull(tuning.note));if(kids){const hu=((Math.round(tuning.note)%12)+12)%12*30;$('#note').style.color=`hsl(${hu} 80% ${hu>=40&&hu<=200?36:48}%)`;}delete $('#note').dataset.idle;if(!polyOn||!polyShown.size)staffUpdate([tuning.note]);setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':c<0?'−':''}${Math.abs(c)} ${translate('セント')}`);setText($('#offset'),offsetLabel());
+    setText($('#note'),kids?noteName(tuning.note).replace(/-?\d+$/,''):noteNameFull(tuning.note));if(kids&&skin()==='rainbow'){const hu=((Math.round(tuning.note)%12)+12)%12*30;$('#note').style.color=`hsl(${hu} 80% ${hu>=40&&hu<=200?36:48}%)`;}delete $('#note').dataset.idle;if(!polyOn||!polyShown.size)staffUpdate([tuning.note]);setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':c<0?'−':''}${Math.abs(c)} ${translate('セント')}`);setText($('#offset'),offsetLabel());
+    if(tuning.locked||Math.abs(c)<=8)birdHit++;else birdHit=0;
+    birdShow(tuning.locked||abs<=8?(birdHit>40?'excited':'happy'):abs<=18?'wink':c<0?'tilted':'tilted-r',c);
     if(kids){if(tuning.locked||abs<=8){v.dataset.state='hit';setLocalizedText(v,'★ ぴったり！');}else if(abs<=18){v.dataset.state='near';setLocalizedText(v,'もうちょっと！');}else{v.dataset.state=c>0?'sharp':'flat';setLocalizedText(v,c>0?'すこし たかいよ ↓':'すこし ひくいよ ↑');}}
     else if(tuning.locked||abs<=5){v.dataset.state='hit';setLocalizedText(v,'✓ ジャスト！');}
     else if(abs<=10){v.dataset.state='hit';setLocalizedText(v,'ほぼジャスト');}

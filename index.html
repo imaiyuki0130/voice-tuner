@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="tuner.css">
-<script>try{var s=localStorage.getItem("cantabile-skin");document.documentElement.dataset.skin=["atelier","stage","paper","rainbow"].indexOf(s)>=0?s:"studio";}catch(e){}</script>
+<script>try{var s=localStorage.getItem("cantabile-skin");document.documentElement.dataset.skin=["atelier","stage","paper","rainbow","bird"].indexOf(s)>=0?s:"studio";}catch(e){}</script>
 <script type="module" src="tuner.js"></script>
 </head>
 <body data-mode="free" data-help="off" data-reading-align="center">
@@ -33,6 +33,7 @@
     <svg id="staff" class="staff" viewBox="0 0 120 88" role="img" aria-label="楽譜"></svg>
     <div class="reading"><strong id="note" aria-live="off" data-idle="1">♪</strong><div class="note-meta"><span id="frequency">声を出すと音名が表示されます</span><span id="offset">基準 A4 = 440 Hz</span></div></div>
     <div id="poly-row" class="poly-row" hidden><svg id="poly-ring" class="poly-ring" viewBox="-100 -100 200 200" role="img" aria-label="12音のリング"></svg><div id="poly-strip" class="poly-strip" role="img" aria-label="12音の横並び"></div><div id="poly-chips" class="poly-chips"></div><strong id="poly-chord" class="poly-chord" data-i18n-skip></strong><button id="poly-style-quick" class="poly-style-quick" type="button" aria-label="表示を切り替え（円／横並び）">円 ⇄ 横並び</button><p class="hint">試作機能：2〜3音までの音名を表示します。精度は単音のチューナーより低く、オクターブ違いや近い音は見落とすことがあります。</p></div>
+    <div id="bird" class="bird" aria-hidden="true"><div class="bird-mover"><img src="bird/sleepy.jpg" data-face="sleepy" alt="" decoding="async"><img src="bird/happy.jpg" data-face="happy" alt="" decoding="async"><img src="bird/excited.jpg" data-face="excited" alt="" decoding="async"><img src="bird/wink.jpg" data-face="wink" alt="" decoding="async"><img src="bird/tilted.jpg" data-face="tilted" alt="" decoding="async"><img src="bird/tilted-r.jpg" data-face="tilted-r" alt="" decoding="async"></div></div>
     <div id="meter-wrap"><canvas id="meter" class="meter" role="img" aria-label="音程のずれ"></canvas></div>
     </div>
     <p id="verdict" class="verdict" role="status" aria-live="polite">マイクを開始してください</p>
@@ -172,8 +173,8 @@
   <div id="settings-display" class="settings-page" hidden>
     <label class="ui-language"><span>表示言語</span><select aria-label="表示言語" id="ui-language"><option data-i18n-skip="" lang="ja" value="ja">日本語</option><option data-i18n-skip="" lang="en" value="en">English</option></select></label>
     <label class="skin-setting">画面の並べ方（PC・タブレット）<select id="layout"><option value="auto">左にメーター・右にグラフ</option><option value="stack">上下に並べる（横いっぱいに広げる）</option></select></label>
-    <label class="skin-setting">スキン（見た目）<select id="skin"><option value="studio">スタジオ（暗い）</option><option value="atelier">アトリエ（明るい）</option><option value="stage">ステージ（黒地にネオン・配信向け）</option><option value="paper">ペーパー（白地・楽譜風）</option><option value="rainbow">にじ（子供向け）</option></select></label>
-    <label class="check-row" id="kids-row"><input id="kids-mode" type="checkbox" checked>にじスキンを子供向けの表示にする（ドレミ・数字なし・ことばで案内）</label>
+    <label class="skin-setting">スキン（見た目）<select id="skin"><option value="studio">スタジオ（暗い）</option><option value="atelier">アトリエ（明るい）</option><option value="stage">ステージ（黒地にネオン・配信向け）</option><option value="paper">ペーパー（白地・楽譜風）</option><option value="rainbow">にじ（子供向け）</option><option value="bird">ことり（子供向け）</option></select></label>
+    <label class="check-row" id="kids-row"><input id="kids-mode" type="checkbox" checked>子供向けスキンで子供向けの表示にする（ドレミ・数字なし・ことばで案内）</label>
     <div class="height-control"><label for="pitch-height">縦幅・音程の間隔</label><div class="height-stepper"><button aria-label="グラフの縦幅を小さくする" id="height-down" type="button">−</button><input id="pitch-height" max="400" min="75" step="5" type="range" value="100"/><button aria-label="グラフの縦幅を大きくする" id="height-up" type="button">＋</button><output for="pitch-height" id="height-value">100%</output><button id="height-reset" type="button">標準</button></div></div>
     <div class="plot-zoom-control"><label for="plot-zoom">横幅・時間の拡大</label><div class="plot-zoom-row"><button aria-label="時間軸を縮小" id="zoom-out" type="button">−</button><input id="plot-zoom" max="400" min="50" step="1" type="range" value="100"/><button aria-label="時間軸を拡大" id="zoom-in" type="button">＋</button><output for="plot-zoom" id="plot-zoom-value">100%</output><button id="zoom-reset" type="button">初期値に戻す</button></div><p class="hint">グラフ上で Ctrl＋ホイール、または2本指で広げる・縮める。拡大すると短い時間を詳しく表示します。</p></div>
     <label>音域の表示<select id="range"><option selected="" value="auto">自動 · 声に追従</option><option value="48">固定 · C3 低め</option><option value="60">固定 · C4 中くらい</option><option value="72">固定 · C5 高め</option></select></label>
