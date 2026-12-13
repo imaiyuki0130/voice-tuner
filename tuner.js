@@ -340,6 +340,11 @@ syncSensitivityPreset();
 $('#gain-down').onclick=()=>{gainIdx=Math.max(0,gainIdx-1);put('vtm-input-gain',gainIdx);applyGain();};
 $('#gain-up').onclick=()=>{gainIdx=Math.min(GAIN_DB.length-1,gainIdx+1);put('vtm-input-gain',gainIdx);applyGain();};
 applyGain();
+{const F=$('#freq-layout'),R=$('#show-ref'),V=$('#show-verdict');
+ const fv=get('vtm-freq-layout');if(['below','side','off'].includes(fv))F.value=fv;
+ R.checked=get('vtm-show-ref')!=='0';V.checked=get('vtm-show-verdict')!=='0';
+ const ap=()=>{const d=document.body.dataset;d.freq=F.value;d.ref=R.checked?'on':'off';d.verdict=V.checked?'on':'off';requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));};
+ F.onchange=()=>{put('vtm-freq-layout',F.value);ap();};R.onchange=()=>{put('vtm-show-ref',R.checked?1:0);ap();};V.onchange=()=>{put('vtm-show-verdict',V.checked?1:0);ap();};ap();}
 {const L=$('#layout');const ap=()=>{document.body.dataset.layout=L.value;requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));};
  const v=get('vtm-layout');if(v==='stack')L.value='stack';ap();L.onchange=()=>{put('vtm-layout',L.value);ap();};}
 {const tg=$('#simple-toggle');const setSimple=(on,save=true)=>{document.body.dataset.simple=on?'on':'off';tg.setAttribute('aria-pressed',on);tg.setAttribute('aria-label',on?'シンプル表示をやめる':'シンプル表示（配信向け）に切り替え');if(save)put('vtm-simple',on?1:0);requestAnimationFrame(()=>{window.dispatchEvent(new Event('resize'));});};

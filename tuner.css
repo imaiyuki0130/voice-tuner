@@ -480,3 +480,10 @@ body[data-simple=on][data-layout=stack] .stage{display:flex}
 body[data-simple=on] .stage:is(.x,*) .readout{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);padding-bottom:6px}
 body[data-simple=on] .readout .sticky-read{position:static;margin:0;padding:0;box-shadow:none}
 body[data-simple=on] .stage:not([style*=grid])>.graph-wrap,body[data-simple=on][data-layout=stack] .stage>.graph-wrap{align-self:stretch}
+
+/* readout line options */
+body[data-freq=off] #frequency,body[data-ref=off] #offset,body[data-verdict=off] #verdict{display:none!important}
+body[data-freq=off][data-ref=off] .note-meta{display:none}
+body[data-freq=side][data-reading-align] .reading{flex-direction:row;justify-content:center;align-items:center;gap:6px 18px;text-align:left}
+body[data-freq=side] .note-meta{padding-bottom:0;text-align:left}
+body[data-freq=side] .note-meta span{white-space:nowrap}
