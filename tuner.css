@@ -580,3 +580,7 @@ html[data-skin=bird] .readout .sticky-read,html[data-skin=bird] .readout{backgro
 
 .poly-top{min-height:34px!important;padding:0 12px;white-space:nowrap;flex:none;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink2);font-size:13px;font-weight:700;align-self:center}
 .poly-top[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
+
+.mic-setting{display:grid;gap:6px;margin-bottom:14px}
+#mic-settings{min-height:48px;font-weight:800;border-radius:var(--r-s);border:2px solid var(--fill);background:var(--fill);color:var(--on-fill)}
+#mic-settings[aria-pressed=true]{background:transparent;color:var(--ink)}

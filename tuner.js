@@ -796,6 +796,9 @@ const slotSync=()=>{const p=!$('#promo').hidden;$('#ad-slot').hidden=!(ads||p);$
 const promo=setupPromo({root:$('#promo'),onChange:slotSync});
 $('#promo-sheet').hidden=!amazonActive();   // the Amazon associate notice, only needed once Amazon items are on
 $('#microphone').onclick=()=>{if(stream){userStopped=true;stopMic();message('マイクを停止しました。');}else{userStopped=false;void startMic();}};
+// mirror of the main mic button inside 設定 → マイク・音 (the main one is hidden in simple view / scrolled away)
+{const src=$('#microphone'),dst=$('#mic-settings');const sync=()=>{dst.textContent=src.textContent;dst.setAttribute('aria-pressed',src.getAttribute('aria-pressed')||'false');dst.disabled=src.disabled;};
+ dst.onclick=()=>src.onclick();new MutationObserver(sync).observe(src,{attributes:true,childList:true,characterData:true,subtree:true});sync();}
 // ギター・ベースは5弦ベースのB0（31 Hz）まで、声と管楽器は C2 から。上は C7 付近まで
 const detectRange=()=>getInstrument()==='guitar'?{minHz:29,maxHz:2100}:{minHz:60,maxHz:2100};
 function tick(now){

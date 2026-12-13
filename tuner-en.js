@@ -121,6 +121,7 @@ export const english = {
 "ドローン・コード（持続音）": "Drone / chord (sustained)",
 "基準の音や和音を鳴らし続けます。和音を選ぶと、グラフにコードトーン（R・3・5など）の線が出るので、和音の中のどの音を歌っているかがわかります。": "Plays a sustained note or chord. With a chord, the graph shows chord-tone lines (R, 3, 5 …) so you can see which chord tone you are singing.",
 "お問い合わせ：": "Contact: ",
+"マイクを止めると、音程の表示と録音が止まります。": "Stopping the mic stops the pitch display and recording.",
 "入力を下げる": "Lower input",
 "入力を上げる": "Raise input",
 "入力の増幅": "Input boost",
