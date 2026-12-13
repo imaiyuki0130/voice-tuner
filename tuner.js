@@ -38,9 +38,12 @@ let audio,stream,source,analyser,frame=0,buffer,micPending=false,history=[],last
 let recordMix=null,playbackBus=null,sessionRecorder=null;
 let tuning=updateTuning(null,null,0),viewCenter=63.5,lastViewTime=performance.now(),lastHeard=0;
 const pitchFollower=createPitchFollower();
-let noteLanguage='en';{const v=get('cantabile-note-language');if(['en','ja','de','it'].includes(v))noteLanguage=v;}
-const noteName=midi=>displayNoteName(midi,noteLanguage);
-const noteNameFull=midi=>displayNoteNameFull(midi,noteLanguage);   // with the ♯／♭ pair when that option is on
+let noteLanguage='en';{const v=get('cantabile-note-language');if(['en','ja','de','it','kana'].includes(v))noteLanguage=v;}
+// kids view (rainbow skin): ド レ ミ names, no numbers, plain words
+let kids=false;
+const nameLang=()=>kids?'kana':noteLanguage;
+const noteName=midi=>displayNoteName(midi,nameLang());
+const noteNameFull=midi=>displayNoteNameFull(midi,nameLang());   // with the ♯／♭ pair when that option is on
 let tunerReference=440;{const n=Number(get('vtm-tuner-reference'));if(n>=400&&n<=480)tunerReference=n;}
 let keyboardInstrument='sine';{const v=get('vtm-keyboard-instrument');if(Object.hasOwn(instruments,v))keyboardInstrument=v;else if(matchMedia('(pointer:coarse)').matches)keyboardInstrument='loud';}   // phones/tablets: a bright tone is audible on small speakers
 let keyboardColors=false,blackKeyStyle='band';
@@ -348,6 +351,11 @@ syncSensitivityPreset();
 $('#gain-down').onclick=()=>{gainIdx=Math.max(0,gainIdx-1);put('vtm-input-gain',gainIdx);applyGain();};
 $('#gain-up').onclick=()=>{gainIdx=Math.min(GAIN_DB.length-1,gainIdx+1);put('vtm-input-gain',gainIdx);applyGain();};
 applyGain();
+{const K=$('#kids-mode');K.checked=get('vtm-kids')!=='0';
+ const apply=()=>{const on=skin()==='rainbow'&&K.checked;$('#kids-row').hidden=skin()!=='rainbow';if(on===kids)return;kids=on;document.body.dataset.kids=on?'on':'off';if(!on)$('#note').style.color='';
+  for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();if($('#poly-ring').firstChild)ringBuild();resetReadout();draw();};
+ K.onchange=()=>{put('vtm-kids',K.checked?1:0);apply();};
+ new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-skin']});setTimeout(apply,0);$('#kids-row').hidden=skin()!=='rainbow';}
 {const F=$('#freq-layout'),R=$('#show-ref'),V=$('#show-verdict');
  const fv=get('vtm-freq-layout');if(['below','side','off'].includes(fv))F.value=fv;
  R.checked=get('vtm-show-ref')!=='0';V.checked=get('vtm-show-verdict')!=='0';
@@ -411,8 +419,9 @@ function resetReadout(){pitchFollower.reset();if(staffOn)staffUpdate(polyOn&&pol
 function updateReadout(hz,now){
   if(hz&&tuning.note!==null){
     lastHeard=now;const c=Math.round(tuning.cents),abs=Math.abs(c),v=$('#verdict');
-    setText($('#note'),noteNameFull(tuning.note));delete $('#note').dataset.idle;if(!polyOn||!polyShown.size)staffUpdate([tuning.note]);setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':c<0?'−':''}${Math.abs(c)} ${translate('セント')}`);setText($('#offset'),offsetLabel());
-    if(tuning.locked||abs<=5){v.dataset.state='hit';setLocalizedText(v,'✓ ジャスト！');}
+    setText($('#note'),kids?noteName(tuning.note).replace(/-?\d+$/,''):noteNameFull(tuning.note));if(kids){const hu=((Math.round(tuning.note)%12)+12)%12*30;$('#note').style.color=`hsl(${hu} 80% ${hu>=40&&hu<=200?36:48}%)`;}delete $('#note').dataset.idle;if(!polyOn||!polyShown.size)staffUpdate([tuning.note]);setText($('#frequency'),`${hz.toFixed(1)} Hz · ${c>0?'+':c<0?'−':''}${Math.abs(c)} ${translate('セント')}`);setText($('#offset'),offsetLabel());
+    if(kids){if(tuning.locked||abs<=8){v.dataset.state='hit';setLocalizedText(v,'★ ぴったり！');}else if(abs<=18){v.dataset.state='near';setLocalizedText(v,'もうちょっと！');}else{v.dataset.state=c>0?'sharp':'flat';setLocalizedText(v,c>0?'すこし たかいよ ↓':'すこし ひくいよ ↑');}}
+    else if(tuning.locked||abs<=5){v.dataset.state='hit';setLocalizedText(v,'✓ ジャスト！');}
     else if(abs<=10){v.dataset.state='hit';setLocalizedText(v,'ほぼジャスト');}
     else{v.dataset.state=c>0?'sharp':'flat';setLocalizedText(v,c>0?`${abs} セント 高め ↓ 少し下げて`:`${abs} セント 低め ↑ 少し上げて`);}
   }else if(now-lastHeard>400)resetReadout();
@@ -484,8 +493,8 @@ function drawMeter(){
   if(meterStyle==='stream'){drawStream(ctx,w,h,s,e,mid,mono);return;}
   // direction words: where "low" and "high" are
   ctx.font=`700 14px ${mono}`;ctx.textBaseline='alphabetic';
-  ctx.textAlign='left';ctx.fillStyle=colors.flat;ctx.fillText(translate('♭ 低い'),s,18);
-  ctx.textAlign='right';ctx.fillStyle=colors.sharp;ctx.fillText(translate('高い ♯'),e,18);
+  ctx.textAlign='left';ctx.fillStyle=colors.flat;ctx.fillText(translate(kids?'ひくい':'♭ 低い'),s,18);
+  ctx.textAlign='right';ctx.fillStyle=colors.sharp;ctx.fillText(translate(kids?'たかい':'高い ♯'),e,18);
   // track: three zones, the in-tune zone (±5 cents) clearly marked
   ctx.save();ctx.beginPath();ctx.roundRect(s,ty,e-s,th,th/2);ctx.clip();
   ctx.fillStyle=colors.flat+'38';ctx.fillRect(s,ty,X(-5)-s,th);
@@ -500,7 +509,7 @@ function drawMeter(){
   ctx.lineCap='round';ctx.font=`600 13px ${mono}`;ctx.textAlign='center';
   for(let q=-5;q<=5;q++){if(q===0)continue;const ct=q*R/5,x=X(ct),major=q%5===0;ctx.strokeStyle=ct===0?colors.hit:colors.mute;ctx.lineWidth=major?2.5:1.5;ctx.beginPath();ctx.moveTo(x,ty+th+4);ctx.lineTo(x,ty+th+(major?13:9));ctx.stroke();}
   ctx.fillStyle=colors.mute;
-  for(const ct of [-R,-R/2,0,R/2,R]){ctx.textAlign=ct===-R?'left':ct===R?'right':'center';ctx.fillText(ct>0?`+${ct}`:ct<0?`−${-ct}`:'0',X(ct),h-6);}
+  if(!kids)for(const ct of [-R,-R/2,0,R/2,R]){ctx.textAlign=ct===-R?'left':ct===R?'right':'center';ctx.fillText(ct>0?`+${ct}`:ct<0?`−${-ct}`:'0',X(ct),h-6);}
   drawTargetMarks(ctx,mid,ty,th);
   // needle: a tall bar with a pointer, always above the track
   if(tuning.note!==null){const x=X(tuning.cents),col=tuning.locked?colors.hit:tuning.cents<0?colors.flat:colors.sharp;

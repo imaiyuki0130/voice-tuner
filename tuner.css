@@ -549,3 +549,12 @@ body[data-pin=on] .stage{padding-top:6px}
 .key-row .key-badge strong{font-size:15px}
 .key-row .key-badge button{margin-left:4px;min-height:40px}
 @media (max-width:520px){.key-row .key-badge{flex:1 1 100%;justify-content:flex-start}.key-row .key-badge button{margin-left:auto}}
+
+/* kids view (rainbow skin) */
+body[data-kids=on] .note-meta{display:none!important}
+body[data-kids=on] #note{font-size:calc(var(--note-base)*2.1*var(--note-scale))}
+body[data-kids=on] #verdict{display:block!important;text-align:center;font-size:24px;font-weight:800;min-height:1.5em}
+body[data-kids=on] #verdict[data-state=hit]{color:#e09a00;animation:kids-pop .5s ease-out}
+body[data-kids=on] #verdict[data-state=near]{color:var(--hit)}
+@keyframes kids-pop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+body[data-kids=on][data-simple=on] #verdict{display:block!important}
