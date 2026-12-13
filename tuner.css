@@ -511,7 +511,8 @@ body[data-simple=on] :is(.note-meta,#verdict){display:none!important}
 /* simple mode, one-column layouts: pin header + meter with position:fixed (reliable on iOS) */
 body[data-pin=on]{padding-top:calc(var(--top-h,48px) + var(--readout-h,200px) + env(safe-area-inset-top,0px))}
 body[data-pin=on] header.top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:30;background:var(--bg);box-sizing:border-box}
-body[data-pin=on] .readout{display:grid!important;position:fixed!important;top:calc(var(--top-h,48px) + env(safe-area-inset-top,0px))!important;left:0;right:0;z-index:20;box-sizing:border-box;padding:0 18px 6px;background:var(--bg)}
+body[data-pin=on] .readout{display:contents!important;position:static!important}
+body[data-pin=on] .readout .sticky-read{position:fixed!important;top:calc(var(--top-h,48px) + env(safe-area-inset-top,0px))!important;left:0;right:0;z-index:20;box-sizing:border-box;padding:0 18px 6px!important;margin:0!important;background:var(--bg);box-shadow:none}
 body[data-pin=on] .stage{padding-top:6px}
 
 /* key row: estimated key shown on the same line as the picker */

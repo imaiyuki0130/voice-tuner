@@ -351,7 +351,7 @@ applyGain();
  const q=new URLSearchParams(location.search).get('simple');
  setSimple(q!==null?q!=='0':get('vtm-simple')==='1',q===null);
  tg.onclick=()=>setSimple(document.body.dataset.simple!=='on');}
-{const top=document.querySelector('header.top'),ro=document.querySelector('.readout');
+{const top=document.querySelector('header.top'),ro=document.querySelector('.sticky-read');
  const pin=()=>{const b=document.body,on=b.dataset.simple==='on',lsPhone=innerHeight<=520&&innerWidth<=1000&&innerWidth>innerHeight;
   const stacked=b.dataset.layout==='stack'||(innerWidth<700&&!lsPhone);
   b.dataset.pin=on&&stacked?'on':'off';
