@@ -468,3 +468,7 @@ body[data-simple=on] .top{background:transparent;border:0;justify-content:flex-e
 body[data-simple=on] #simple-toggle{opacity:.35}
 body[data-simple=on] #simple-toggle:hover,body[data-simple=on] #simple-toggle:focus-visible{opacity:1}
 #simple-toggle[aria-pressed=true]{color:var(--accent,currentColor)}
+
+/* layout option: stacked (meter above graph), full width */
+body[data-layout=stack] .stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-template-areas:none!important;max-width:none}
+body[data-layout=stack] .stage>*{grid-area:auto!important}

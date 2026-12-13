@@ -340,6 +340,8 @@ syncSensitivityPreset();
 $('#gain-down').onclick=()=>{gainIdx=Math.max(0,gainIdx-1);put('vtm-input-gain',gainIdx);applyGain();};
 $('#gain-up').onclick=()=>{gainIdx=Math.min(GAIN_DB.length-1,gainIdx+1);put('vtm-input-gain',gainIdx);applyGain();};
 applyGain();
+{const L=$('#layout');const ap=()=>{document.body.dataset.layout=L.value;requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));};
+ const v=get('vtm-layout');if(v==='stack')L.value='stack';ap();L.onchange=()=>{put('vtm-layout',L.value);ap();};}
 {const tg=$('#simple-toggle');const setSimple=(on,save=true)=>{document.body.dataset.simple=on?'on':'off';tg.setAttribute('aria-pressed',on);tg.setAttribute('aria-label',on?'シンプル表示をやめる':'シンプル表示（配信向け）に切り替え');if(save)put('vtm-simple',on?1:0);requestAnimationFrame(()=>{window.dispatchEvent(new Event('resize'));});};
  const q=new URLSearchParams(location.search).get('simple');
  setSimple(q!==null?q!=='0':get('vtm-simple')==='1',q===null);
