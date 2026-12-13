@@ -504,3 +504,6 @@ body[data-simple=on] #open-settings{opacity:.35}
 body[data-simple=on] #open-settings:hover,body[data-simple=on] #open-settings:focus-visible{opacity:1}
 /* simple mode: no Hz/cents line, no reference line, no verdict message */
 body[data-simple=on] :is(.note-meta,#verdict){display:none!important}
+/* simple mode, side-by-side layout: let the readout's grid area span the graph's full height so it can stay pinned */
+@media (min-width:700px){body[data-simple=on]:not([data-layout=stack]) .stage{grid-template-areas:"read graph" "ctrl ctrl"!important;grid-template-rows:auto auto!important}body[data-simple=on]:not([data-layout=stack]) .readout{align-self:start}}
+@media (orientation:landscape) and (max-height:520px) and (max-width:1000px){body[data-simple=on]:not([data-layout=stack]) .stage{grid-template-areas:"read graph" "ctrl ctrl"!important;grid-template-rows:auto auto!important}body[data-simple=on]:not([data-layout=stack]) .readout{align-self:start}}
