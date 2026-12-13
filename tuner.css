@@ -577,3 +577,6 @@ html[data-skin=bird] .bird{display:block;position:relative;height:118px;margin:0
 .bird[data-face=excited] .bird-mover{animation:bird-hop .6s ease-in-out infinite alternate}
 @keyframes bird-hop{to{margin-bottom:6px}}
 html[data-skin=bird] .readout .sticky-read,html[data-skin=bird] .readout{background:var(--bg)}
+
+.poly-top{min-height:34px!important;padding:0 12px;white-space:nowrap;flex:none;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink2);font-size:13px;font-weight:700;align-self:center}
+.poly-top[aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}

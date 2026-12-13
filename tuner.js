@@ -716,8 +716,9 @@ function ringRender(){
   svg.querySelector('.ring-dot').dataset.on=has&&Math.abs(c)<=10?'1':'';
 }
 function polyReset(){polyCounts.clear();polyShown=new Set();ringMain=null;polyRender();}
-function syncPolyUi(){$('#poly-quick').checked=polyOn;document.body.dataset.poly=polyOn?'on':'off';if(polyOn&&!$('#poly-ring').firstChild)ringBuild();polyRender();}
+function syncPolyUi(){$('#poly-quick').checked=polyOn;$('#poly-top').setAttribute('aria-pressed',polyOn);document.body.dataset.poly=polyOn?'on':'off';if(polyOn&&!$('#poly-ring').firstChild)ringBuild();polyRender();}
 {const sel=$('#poly-style');const ok=['compact','strip','chips','ring'];let v=get('vtm-poly-style');if(!ok.includes(v))v='compact';sel.value=v;const apply=()=>{document.body.dataset.polyStyle=sel.value;requestAnimationFrame(()=>{resizePitchPlot();draw();});};document.body.dataset.polyStyle=v;sel.onchange=()=>{put('vtm-poly-style',sel.value);apply();};$('#poly-style-quick').onclick=()=>{sel.value=sel.value==='compact'?'strip':'compact';put('vtm-poly-style',sel.value);apply();};}
+$('#poly-top').onclick=()=>{const q=$('#poly-quick');q.checked=!q.checked;q.onchange();};
 $('#poly-quick').onchange=()=>{polyOn=$('#poly-quick').checked;put('vtm-poly',String(polyOn));polyReset();syncPolyUi();requestAnimationFrame(()=>{resizePitchPlot();draw();});};
 syncPolyUi();
 

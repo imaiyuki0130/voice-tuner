@@ -108,6 +108,8 @@ export const english = {
 "たかい": "high",
 "ことり（子供向け）": "Little bird (for kids)",
 "子供向けスキンで子供向けの表示にする（ドレミ・数字なし・ことばで案内）": "Kids view for the kids skins (do-re-mi, no numbers, plain words)",
+"和音": "Chord",
+"和音（複数の音）を表示": "Show chords (several notes)",
 "入力を下げる": "Lower input",
 "入力を上げる": "Raise input",
 "入力の増幅": "Input boost",
