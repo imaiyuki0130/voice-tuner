@@ -621,7 +621,12 @@ $('#range-reset').onclick=()=>{if(rangeTracker.measuring)finishRange();rangeTrac
 renderRange();
 
 /* ---------- install / offline ---------- */
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload();}});   // a new version took over: reload once so it is used right away
+  addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{r.update?.();}).catch(()=>{});});
+  fetch('./sw.js',{cache:'no-store'}).then(r=>r.text()).then(x=>{const m=x.match(/voice-tuner-(v\d+)/);if(m)$('#build-id').textContent='ビルド '+m[1];}).catch(()=>{});
+}
 let installPrompt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#install-app').hidden=false;});
 addEventListener('appinstalled',()=>{$('#install-app').hidden=true;installPrompt=null;});
