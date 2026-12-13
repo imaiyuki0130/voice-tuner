@@ -507,3 +507,9 @@ body[data-simple=on] :is(.note-meta,#verdict){display:none!important}
 /* simple mode, side-by-side layout: let the readout's grid area span the graph's full height so it can stay pinned */
 @media (min-width:700px){body[data-simple=on]:not([data-layout=stack]) .stage{grid-template-areas:"read graph" "ctrl ctrl"!important;grid-template-rows:auto auto!important}body[data-simple=on]:not([data-layout=stack]) .readout{align-self:start}}
 @media (orientation:landscape) and (max-height:520px) and (max-width:1000px){body[data-simple=on]:not([data-layout=stack]) .stage{grid-template-areas:"read graph" "ctrl ctrl"!important;grid-template-rows:auto auto!important}body[data-simple=on]:not([data-layout=stack]) .readout{align-self:start}}
+
+/* simple mode, one-column layouts: pin header + meter with position:fixed (reliable on iOS) */
+body[data-pin=on]{padding-top:calc(var(--top-h,48px) + var(--readout-h,200px) + env(safe-area-inset-top,0px))}
+body[data-pin=on] header.top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:30;background:var(--bg);box-sizing:border-box}
+body[data-pin=on] .readout{display:grid!important;position:fixed!important;top:calc(var(--top-h,48px) + env(safe-area-inset-top,0px))!important;left:0;right:0;z-index:20;box-sizing:border-box;padding:0 18px 6px;background:var(--bg)}
+body[data-pin=on] .stage{padding-top:6px}

@@ -351,6 +351,15 @@ applyGain();
  const q=new URLSearchParams(location.search).get('simple');
  setSimple(q!==null?q!=='0':get('vtm-simple')==='1',q===null);
  tg.onclick=()=>setSimple(document.body.dataset.simple!=='on');}
+{const top=document.querySelector('header.top'),ro=document.querySelector('.readout');
+ const pin=()=>{const b=document.body,on=b.dataset.simple==='on',lsPhone=innerHeight<=520&&innerWidth<=1000&&innerWidth>innerHeight;
+  const stacked=b.dataset.layout==='stack'||(innerWidth<700&&!lsPhone);
+  b.dataset.pin=on&&stacked?'on':'off';
+  b.style.setProperty('--top-h',top.offsetHeight+'px');b.style.setProperty('--readout-h',ro.offsetHeight+'px');};
+ // fixed (not sticky): iOS browsers lose sticky once their toolbars collapse
+ new ResizeObserver(pin).observe(ro);new ResizeObserver(pin).observe(top);
+ addEventListener('resize',pin);addEventListener('orientationchange',pin);
+ new MutationObserver(pin).observe(document.body,{attributes:true,attributeFilter:['data-simple','data-layout']});pin();}
 $('#pitch-response').onchange=()=>{put('vtm-pitch-response',$('#pitch-response').value);if(analyser){analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate,detectRange().minHz).fftSize;buffer=new Float32Array(analyser.fftSize);}lastAnalysis=0;displayMidi=null;};
 $('#echo-cancellation').onchange=()=>{put('vtm-echo-cancellation',String($('#echo-cancellation').checked));setLocalizedText($('#echo-status'),'次にマイクを開始すると設定を反映します。');};
 $('#test-volume').onclick=async()=>{try{await ensureAudio();const osc=audio.createOscillator(),g=audio.createGain();osc.frequency.value=440*2**((60-69)/12);g.gain.setValueAtTime(0,audio.currentTime);g.gain.linearRampToValueAtTime(.13,audio.currentTime+.02);g.gain.linearRampToValueAtTime(0,audio.currentTime+.8);osc.connect(g);g.connect(playbackBus);osc.start();osc.stop(audio.currentTime+.85);}catch{message('音を再生できませんでした。もう一度お試しください。');}};
