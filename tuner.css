@@ -584,3 +584,6 @@ html[data-skin=bird] .readout .sticky-read,html[data-skin=bird] .readout{backgro
 .mic-setting{display:grid;gap:6px;margin-bottom:14px}
 #mic-settings{min-height:48px;font-weight:800;border-radius:var(--r-s);border:2px solid var(--fill);background:var(--fill);color:var(--on-fill)}
 #mic-settings[aria-pressed=true]{background:transparent;color:var(--ink)}
+
+.input-channel-setting{margin-bottom:12px}
+#input-channel-help[data-warn=on]{color:var(--sharp)}

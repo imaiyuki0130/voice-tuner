@@ -1,6 +1,8 @@
-export function microphoneConstraints(echoCancellation = true, deviceId = '') {
+export function microphoneConstraints(echoCancellation = true, deviceId = '', stereo = false) {
   // Preferences, not requirements: unsupported processing must not block capture.
-  const audio = {echoCancellation, noiseSuppression: false, autoGainControl: false};
+  // Picking one input of an audio interface needs both channels kept apart, and echo cancellation would fold them to mono.
+  const audio = {echoCancellation: stereo ? false : echoCancellation, noiseSuppression: false, autoGainControl: false};
+  if (stereo) audio.channelCount = {ideal: 2};
   if (deviceId) audio.deviceId = {exact: deviceId};
   return audio;
 }

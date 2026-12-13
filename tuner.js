@@ -33,7 +33,7 @@ const message=(t,error=false)=>{setLocalizedText($('#message'),t);$('#message').
 const root=document.documentElement;
 
 /* ---------- state ---------- */
-let inGain=null,gainIdx=0;const GAIN_DB=[0,6,12,18,24];
+let inGain=null,chSplit=null,gainIdx=0;const GAIN_DB=[0,6,12,18,24];
 let audio,stream,source,analyser,frame=0,buffer,micPending=false,history=[],lastAnalysis=0,displayMidi=null,wake=null;
 let recordMix=null,playbackBus=null,sessionRecorder=null;
 let tuning=updateTuning(null,null,0),viewCenter=63.5,lastViewTime=performance.now(),lastHeard=0;
@@ -356,6 +356,8 @@ syncSensitivityPreset();
 $('#gain-down').onclick=()=>{gainIdx=Math.max(0,gainIdx-1);put('vtm-input-gain',gainIdx);applyGain();};
 $('#gain-up').onclick=()=>{gainIdx=Math.min(GAIN_DB.length-1,gainIdx+1);put('vtm-input-gain',gainIdx);applyGain();};
 applyGain();
+{const C=$('#input-channel');const v=get('vtm-input-channel');if(['mix','0','1'].includes(v))C.value=v;
+ C.onchange=()=>{put('vtm-input-channel',C.value);if(stream){stopMic();userStopped=false;void startMic();}};}
 {const K=$('#kids-mode');K.checked=get('vtm-kids')!=='0';
  const apply=()=>{const on=KID_SKINS.includes(skin())&&K.checked;$('#kids-row').hidden=!KID_SKINS.includes(skin());if(on===kids)return;kids=on;document.body.dataset.kids=on?'on':'off';if(!on)$('#note').style.color='';
   for(const b of pitchKeys.values())b.remove();pitchKeys.clear();refreshKeyboards();if($('#poly-ring').firstChild)ringBuild();resetReadout();draw();};
@@ -748,7 +750,7 @@ async function startMic(automatic=false){
   try{
     setAudioSession();
     const selected=$('#audio-input').value;
-    try{stream=await navigator.mediaDevices.getUserMedia({audio:microphoneConstraints($('#echo-cancellation').checked,selected),video:false});}
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:microphoneConstraints($('#echo-cancellation').checked,selected,$('#input-channel').value!=='mix'),video:false});}
     catch(e1){
       // some phones reject processing options or a stale device id: retry with the plainest request
       if(['NotAllowedError','SecurityError'].includes(e1.name))throw e1;
@@ -760,7 +762,12 @@ async function startMic(automatic=false){
     catch(e){if(e.name!=='AudioGestureRequired')throw e;armAudioResume();message('画面を一度タップすると、マイクが動き始めます。',true);}
     source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();
     analyser.fftSize=responseConfig($('#pitch-response').value,audio.sampleRate,detectRange().minHz).fftSize;analyser.smoothingTimeConstant=0;
-    inGain=audio.createGain();source.connect(inGain);inGain.connect(analyser);source.connect(recordMix);
+    inGain=audio.createGain();
+    {const ch=$('#input-channel').value,got=stream.getAudioTracks()[0]?.getSettings?.().channelCount;
+     if(ch!=='mix'&&got!==1){chSplit=audio.createChannelSplitter(2);source.connect(chSplit);chSplit.connect(inGain,Number(ch));}else source.connect(inGain);
+     const help=$('#input-channel-help');help.dataset.warn=ch!=='mix'&&got===1?'on':'';
+     setLocalizedText(help,ch!=='mix'&&got===1?'この端末・ブラウザーでは、入力が1つにまとめられて届いています。入力1・2を分けられないため、すべての音で測っています。':'弾き語りで、マイクを入力1、ギターを入力2につないだときなどに、片方の音だけで音程を測ります。オーディオインターフェース側で1と2が混ざって送られている場合は、分けられません。');}
+    inGain.connect(analyser);source.connect(recordMix);
     polyAnalyser=audio.createAnalyser();polyAnalyser.fftSize=16384;polyAnalyser.smoothingTimeConstant=0;polyDb=new Float32Array(polyAnalyser.frequencyBinCount);inGain.connect(polyAnalyser);applyGain();polyReset();buffer=new Float32Array(analyser.fftSize);
     const track=stream.getAudioTracks()[0];
     track.onmute=()=>message('マイクの音声が一時的に止まりました。通話や他のアプリが使っていないか確認してください。',true);
@@ -783,7 +790,7 @@ async function startMic(automatic=false){
 function stopMic(){
   if(rangeTracker.measuring)finishRange();
   cancelNoise();$('#mic-level').value=0;setLocalizedText($('#mic-level-status'),'マイク停止中');sessionRecorder?.stop();
-  cancelAnimationFrame(frame);source?.disconnect();inGain?.disconnect();inGain=null;analyser?.disconnect();
+  cancelAnimationFrame(frame);source?.disconnect();inGain?.disconnect();inGain=null;chSplit?.disconnect();chSplit=null;analyser?.disconnect();
   if(stream)for(const t of stream.getTracks()){t.onended=null;t.stop();}
   try{polyAnalyser?.disconnect();}catch{}polyAnalyser=null;polyReset();
   stream=source=analyser=null;try{wake?.release();}catch{}wake=null;$('#wake-note').hidden=true;setAudioSession();
