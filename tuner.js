@@ -49,7 +49,14 @@ let plotZoom=clampZoom(get('vtm-plot-zoom',1));
 let pitchHold=false;
 let noiseFloor=0,noiseSamples=null,noiseTimer=null;
 const ads=false;   // the old ad-position demo was removed before release
-const skin=()=>root.dataset.skin==='atelier'?'atelier':'studio';
+const SKINS=['studio','atelier','stage','paper','rainbow'];
+const skin=()=>SKINS.includes(root.dataset.skin)?root.dataset.skin:'studio';
+// per-skin graph look: which graph theme "auto" picks, the trace colours and the halo around the trace
+const SKIN_PLOT={studio:{dark:true},atelier:{dark:false},
+ stage:{dark:true,pitch:{normal:'#2bf0c8',match:'#ff4fa6'},outline:'#000000',bg:'#07060e',glow:true},
+ paper:{dark:false,pitch:{normal:'#23201b',match:'#c2452d'},outline:'#fffdf8',bg:'#fffdf8'},
+ rainbow:{dark:false,pitch:{normal:'#ff6b6b',match:'#ffb347'},outline:'#ffffff',bg:'#ffffff',rainbow:true}};
+const SKIN_THEME={studio:'#0c1118',atelier:'#e8eeea',stage:'#0b0a14',paper:'#f5f0e6',rainbow:'#e8f4ff'};
 
 {const g=parseInt(get('vtm-input-gain','0'),10);if(g>=0&&g<GAIN_DB.length)gainIdx=g;}
 const applyGain=()=>{const db=GAIN_DB[gainIdx];setLocalizedText($('#gain-val'),db?`増幅 ＋${db}dB`:'増幅 なし');$('#gain-down').disabled=gainIdx===0;$('#gain-up').disabled=gainIdx===GAIN_DB.length-1;if(inGain&&audio)inGain.gain.setTargetAtTime(10**(db/20),audio.currentTime,.03);};
@@ -156,11 +163,12 @@ try{const saved=JSON.parse(get('cantabile-plot-appearance','null'));
   if(saved&&['auto','light','dark'].includes(saved.theme))$('#plot-theme').value=saved.theme;
   if(saved&&(Object.hasOwn(pitchColors,saved.color)||saved.color==='custom'))$('#pitch-color').value=saved.color;
   for(const k of ['normal','match'])if(validHex(saved?.custom?.[k]))customPitch[k]=saved.custom[k];}catch{}
-const plotDark=()=>{const v=$('#plot-theme').value;return v==='dark'||(v==='auto'&&skin()==='studio');};
+const plotDark=()=>{const v=$('#plot-theme').value;return v==='dark'||(v==='auto'&&SKIN_PLOT[skin()].dark);};
 function selectedPitchColors(dark=plotDark()){
   const c=$('#pitch-color').value;
   if(c==='custom')return customPitch;
   if(skin()==='studio'&&dark&&c==='standard')return {normal:'#5ee6b8',match:'#ffb454'};
+  {const sp=SKIN_PLOT[skin()];if(c==='standard'&&sp.pitch&&dark===sp.dark)return sp.pitch;}
   return {normal:(pitchColors[c]||pitchColors.standard)[dark?1:0],match:dark?'#ffbb66':'#b3580d'};
 }
 function contrast(a,b){const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return c[0]*.2126+c[1]*.7152+c[2]*.0722;};const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
@@ -169,7 +177,7 @@ function readColors(){const s=getComputedStyle($('#plot')),v=n=>s.getPropertyVal
   const root_=getComputedStyle(root),r=n=>root_.getPropertyValue(n).trim();
   colors={plot:v('--plot'),grid:v('--grid'),gridC:v('--grid-c'),text:v('--plot-text'),hit:r('--hit'),flat:r('--flat'),sharp:r('--sharp'),mute:r('--mute'),line:r('--line2'),ink:r('--ink')};}
 function applyPlotAppearance(save=false){
-  const dark=plotDark(),pc=selectedPitchColors(dark),bg=dark?(skin()==='studio'?'#090c10':'#0e1a18'):'#fafbf8';
+  const dark=plotDark(),pc=selectedPitchColors(dark),sp_=SKIN_PLOT[skin()],bg=sp_.bg&&dark===sp_.dark?sp_.bg:dark?(skin()==='studio'?'#090c10':'#0e1a18'):'#fafbf8';
   $('#plot').dataset.theme=dark?'dark':'light';
   for(const el of [$('#plot'),$('.pitch-color-preview')]){el.style.setProperty('--pitch-color',pc.normal);el.style.setProperty('--match-color',pc.match);}
   $('.pitch-color-preview').style.background=bg;$('.pitch-color-preview').style.color=dark?'#e6f0eb':'#263c39';
@@ -325,8 +333,8 @@ for(const k of ['normal','match']){
   $('#pitch-hex-'+k).onblur=()=>applyPlotAppearance();
 }
 $('#pitch-color-reset').onclick=()=>{$('#pitch-color').value='standard';applyPlotAppearance(true);draw();};
-$('#skin').onchange=()=>{const v=$('#skin').value==='atelier'?'atelier':'studio';root.dataset.skin=v;put('cantabile-skin',v);try{localStorage.setItem('cantabile-skin',v);}catch{}
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='studio'?'#0c1118':'#e8eeea';applyPlotAppearance();draw();};
+$('#skin').onchange=()=>{const v=SKINS.includes($('#skin').value)?$('#skin').value:'studio';root.dataset.skin=v;put('cantabile-skin',v);try{localStorage.setItem('cantabile-skin',v);}catch{}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=SKIN_THEME[v];applyPlotAppearance();draw();};
 
 /* ---------- microphone settings ---------- */
 function syncSensitivityPreset(){const p=sensitivityPreset($('#mic-sensitivity').value);for(const b of document.querySelectorAll('[data-sensitivity]'))b.setAttribute('aria-pressed',String(Number(b.dataset.sensitivity)===p));setLocalizedText($('#sensitivity-preset-status'),p===null?'カスタム：スライダーで微調整中':'スライダーでさらに微調整できます。');}
@@ -539,15 +547,23 @@ function draw(target=null){
   ctx.lineCap='round';ctx.lineJoin='round';let prev=null;const segments=[],pc=selectedPitchColors(dark);
   for(const p of history){
     if(p.time<from||p.midi===null){prev=null;continue;}
-    if(prev&&Math.abs(p.midi-prev.midi)<=3)segments.push([x(prev.time),y(prev.midi),x(p.time),y(p.midi),p.inTune,!!keyScale&&$('#key-outside').checked&&!keyScale.has(keyPc(p.midi))]);
+    if(prev&&Math.abs(p.midi-prev.midi)<=3)segments.push([x(prev.time),y(prev.midi),x(p.time),y(p.midi),p.inTune,!!keyScale&&$('#key-outside').checked&&!keyScale.has(keyPc(p.midi)),p.midi]);
     prev=p;
   }
   // outline first, colour second: a continuous line instead of beads
-  for(const pass of [0,1])for(const [x1,y1,x2,y2,matched,outside] of segments){
+  const sk=SKIN_PLOT[skin()],skinLine=sk.dark===dark&&$('#pitch-color').value==='standard';
+  const rainbowHue=m=>`hsl(${(((Math.round(m)%12)+12)%12)*30} 88% ${dark?62:55}%)`;
+  for(const pass of [0,1])for(const [x1,y1,x2,y2,matched,outside,mm] of segments){
     const lw={thin:.45,normal:.65,thick:1}[$('#line-width').value]||.65,width=Math.max(1.4,(matched?5:2.5)*lw);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
-    if(pass===0){ctx.strokeStyle=dark?'#e6f0eb':'#16302c';ctx.lineWidth=width+Math.max(1,2*lw);}else{ctx.strokeStyle=outside?(dark?'#d6a2ff':'#8a3fc7'):matched?pc.match:pc.normal;ctx.lineWidth=width;}
-    ctx.stroke();
+    if(pass===0){ctx.strokeStyle=skinLine&&sk.outline?sk.outline:dark?'#e6f0eb':'#16302c';ctx.lineWidth=width+Math.max(1,2*lw);}
+    else{ctx.strokeStyle=outside?(dark?'#d6a2ff':'#8a3fc7'):skinLine&&sk.rainbow?rainbowHue(mm):matched?pc.match:pc.normal;ctx.lineWidth=skinLine&&sk.rainbow&&matched?width*1.3:width;
+      if(skinLine&&sk.glow){ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=matched?14:8;}}
+    ctx.stroke();ctx.shadowBlur=0;
   }
+  // rainbow skin: a star where the voice sits right on the note
+  if(skinLine&&sk.rainbow&&tuning.locked&&segments.length){const [,,sx,sy]=segments[segments.length-1],r=9;
+    ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(sx+rr*Math.cos(a),sy+rr*Math.sin(a));}ctx.closePath();
+    ctx.fillStyle='#ffd23f';ctx.strokeStyle='#e0a400';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();}
   ctx.restore();
   ctx.fillStyle=dark?'#c3d3cc':'#6d756a';ctx.fillText(translate(`← 過去${Math.round(seconds*10)/10}秒`),left,h-12);
   if(!target){sessionRecorder?.paint({render:draw});return;}

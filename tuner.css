@@ -1,4 +1,4 @@
-/* Now Pitch Graph Tuner — one layout, two skins. Skins only change the variables below. */
+/* Now Pitch Graph Tuner — one layout, several skins. Skins only change the variables below. */
 :root{
  --font:"Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,system-ui,sans-serif;
  --bg:#0c1118;--panel:#141c26;--sunk:#1b2531;--ink:#e7efed;--ink2:#b7c6c3;--mute:#8c9d9a;
@@ -12,6 +12,32 @@ html[data-skin=atelier]{
  --flat:#4a68c9;--sharp:#c26a2a;--hit:#23805f;--r:16px;--r-s:10px;
  color-scheme:light;
 }
+html[data-skin=stage]{
+ --bg:#0b0a14;--panel:#141226;--sunk:#1d1a36;--ink:#f4f2ff;--ink2:#c3bde8;--mute:#8f88b8;
+ --line:#2a2548;--line2:#463e78;--trace:#2bf0c8;--match:#ff3d9a;--fill:#2bf0c8;--on-fill:#04201a;
+ --flat:#8a8cff;--sharp:#ff4fa6;--hit:#2bf0c8;--r:14px;--r-s:10px;
+ color-scheme:dark;
+}
+html[data-skin=paper]{
+ --bg:#f5f0e6;--panel:#fffdf8;--sunk:#ece5d6;--ink:#23201b;--ink2:#4a443a;--mute:#6b6459;
+ --line:#d8cfbd;--line2:#a99e88;--trace:#23201b;--match:#c2452d;--fill:#23201b;--on-fill:#fffdf8;
+ --flat:#3c5a8a;--sharp:#b5532d;--hit:#2f7a4f;--r:10px;--r-s:6px;
+ color-scheme:light;
+}
+html[data-skin=rainbow]{
+ --font:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;
+ --bg:#e8f4ff;--panel:#ffffff;--sunk:#dcecfb;--ink:#2b4a7a;--ink2:#4d6a96;--mute:#5f7aa2;
+ --line:#c9def5;--line2:#9cbde3;--trace:#ff6b6b;--match:#ffb347;--fill:#3a7bd5;--on-fill:#ffffff;
+ --flat:#3a7bd5;--sharp:#f0612e;--hit:#22a35c;--r:26px;--r-s:16px;
+ color-scheme:light;
+}
+html[data-skin=stage] .plot[data-theme=dark]{--plot:#07060e;--grid:#1a1730;--grid-c:#3a3366;--pk-w:#e8e6ff;--pk-w-ink:#1a1530;--pk-b:#1b1830;--pk-b-ink:#e8e6ff;--pk-line:#05040a;--plot-text:#b9b3e6}
+html[data-skin=paper] .plot[data-theme=light]{--plot:#fffdf8;--grid:#e6dfd0;--grid-c:#b9ae98;--pk-w:#fffdf8;--pk-w-ink:#23201b;--pk-b:#3a352c;--pk-b-ink:#f5f0e6;--pk-line:#b9ae98;--plot-text:#6b6459}
+html[data-skin=rainbow] .plot[data-theme=light]{--plot:#ffffff;--grid:#e3eefb;--grid-c:#b8d2f0;--pk-w:#ffffff;--pk-w-ink:#2b4a7a;--pk-b:#5a78b0;--pk-b-ink:#ffffff;--pk-line:#b8d2f0;--plot-text:#4d6a96}
+html[data-skin=rainbow] header.top{border-bottom:0;box-shadow:0 4px 0 -0px transparent;background-image:linear-gradient(90deg,#ff6b6b,#ffb347,#ffe066,#6bd68c,#5ab8ff,#9b7bff);background-size:100% 4px;background-repeat:no-repeat;background-position:bottom}
+html[data-skin=rainbow] .brand-mark{background:conic-gradient(#ff6b6b,#ffb347,#ffe066,#6bd68c,#5ab8ff,#9b7bff,#ff6b6b)}
+html[data-skin=rainbow] #note{color:#ff6b6b;letter-spacing:.02em}
+html[data-skin=stage] #note{text-shadow:0 0 18px #2bf0c855}
 /* the graph has its own light/dark theme, chosen in the settings */
 .plot[data-theme=dark]{--plot:#090c10;--grid:#1d2a35;--grid-c:#35495a;--pk-w:#e3eae8;--pk-w-ink:#16302c;--pk-b:#1a2531;--pk-b-ink:#dfe9e6;--pk-line:#05090d;--plot-text:#c3d3cc}
 .plot[data-theme=light]{--plot:#fafbf8;--grid:#e4eae6;--grid-c:#bdcabf;--pk-w:#fdfdfa;--pk-w-ink:#16302c;--pk-b:#2d4540;--pk-b-ink:#e7efed;--pk-line:#9fb1a9;--plot-text:#6d756a}
