@@ -1,4 +1,4 @@
-# Now Pitch Graph Tuner（Web版）
+# Pitch Graph Tuner（Web版）
 フォルダごとHTTPSまたはlocalhostで配信し、index.htmlを開きます（マイクはHTTPS必須）。
 公開例: GitHub Pages（このフォルダの中身をリポジトリのルートに置く）。
 
